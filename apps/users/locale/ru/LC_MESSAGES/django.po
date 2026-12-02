@@ -1,0 +1,151 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: MedConnect\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Restore selected objects"
+msgstr "Восстановить выбранные объекты"
+
+#, python-format
+msgid "%(count)d object was restored."
+msgid_plural "%(count)d objects were restored."
+msgstr[0] "%(count)d объект восстановлен."
+msgstr[1] "%(count)d объекта восстановлено."
+msgstr[2] "%(count)d объектов восстановлено."
+
+msgid "Business rule was violated."
+msgstr "Нарушено бизнес-правило."
+
+#, python-format
+msgid "Too many requests. Try again in %(seconds)d seconds."
+msgstr "Слишком много запросов. Повторите через %(seconds)d сек."
+
+msgid "Authentication credentials were not provided."
+msgstr "Учётные данные не были предоставлены."
+
+msgid "Not found."
+msgstr "Не найдено."
+
+msgid "General information"
+msgstr "Общая информация"
+
+msgid "Role and language"
+msgstr "Роль и язык"
+
+msgid "Permissions"
+msgstr "Права доступа"
+
+msgid "Date and time information"
+msgstr "Информация о дате и времени"
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "Deleted"
+msgstr "Удалён"
+
+msgid "Not deleted"
+msgstr "Не удалён"
+
+msgid "Deactivate selected users"
+msgstr "Деактивировать выбранных пользователей"
+
+#, python-format
+msgid "%(count)d user was deactivated."
+msgid_plural "%(count)d users were deactivated."
+msgstr[0] "%(count)d пользователь деактивирован."
+msgstr[1] "%(count)d пользователя деактивировано."
+msgstr[2] "%(count)d пользователей деактивировано."
+
+msgid "Make selected users doctors"
+msgstr "Сделать выбранных пользователей врачами"
+
+#, python-format
+msgid "%(count)d user became a doctor."
+msgid_plural "%(count)d users became doctors."
+msgstr[0] "%(count)d пользователь стал врачом."
+msgstr[1] "%(count)d пользователя стали врачами."
+msgstr[2] "%(count)d пользователей стали врачами."
+
+msgid "Email is required."
+msgstr "Email обязателен."
+
+msgid "Patient"
+msgstr "Пациент"
+
+msgid "Doctor"
+msgstr "Врач"
+
+msgid "Admin"
+msgstr "Администратор"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "First name"
+msgstr "Имя"
+
+msgid "Last name"
+msgstr "Фамилия"
+
+msgid "Role"
+msgstr "Роль"
+
+msgid "Phone must contain 10-15 digits, + is allowed at the start."
+msgstr "Телефон должен содержать 10-15 цифр, в начале можно поставить +."
+
+msgid "Phone"
+msgstr "Телефон"
+
+msgid "Preferred language"
+msgstr "Предпочитаемый язык"
+
+msgid "Active"
+msgstr "Активен"
+
+msgid "Staff"
+msgstr "Сотрудник"
+
+msgid "User"
+msgstr "Пользователь"
+
+msgid "Users"
+msgstr "Пользователи"
+
+msgid "Permission denied! You don't own this account."
+msgstr "Доступ запрещён! Это не ваш аккаунт."
+
+msgid "Only doctors can do this."
+msgstr "Это могут делать только врачи."
+
+msgid "Only patients can do this."
+msgstr "Это могут делать только пациенты."
+
+msgid "Incorrect email or password."
+msgstr "Неверный email или пароль."
+
+msgid "This account is deactivated."
+msgstr "Этот аккаунт деактивирован."
+
+msgid "A user with this email already exists."
+msgstr "Пользователь с таким email уже существует."
+
+msgid "You can not register as an admin."
+msgstr "Нельзя зарегистрироваться как администратор."
+
+msgid "Account was deleted."
+msgstr "Аккаунт удалён."
+
+msgid "English"
+msgstr "Английский"
+
+msgid "Russian"
+msgstr "Русский"
+
+msgid "Kazakh"
+msgstr "Казахский"
