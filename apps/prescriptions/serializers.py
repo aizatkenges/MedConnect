@@ -27,6 +27,20 @@ class PrescriptionSerializer(ModelSerializer):
             raise ValidationError(
                 "The appointment of a prescription cannot be changed."
             )
+
+        request = self.context.get("request")
+
+        if request is not None:
+            user = request.user
+
+            if (
+                user.role == "doctor"
+                and appointment.doctor.user_id != user.id
+            ):
+                raise ValidationError(
+                    "A doctor can create prescriptions only for their appointments"
+                )
+        
         return appointment
 
 class MedicationCategorySerializer(ModelSerializer):
@@ -85,3 +99,29 @@ class MedicationSerializer(ModelSerializer):
                 "An inactive category cannot be assigned to a medication"
             )
         return category
+
+    def validate_prescription(self, prescription):
+        """Allow a doctor to use prescriptions from their appointments"""
+
+        request = self.context.get("request")
+
+        if (
+            self.instance is not None
+            and prescription != self.instance.prescription
+        ):
+            raise ValidationError(
+                "The prescription of a medication cannot be changed"
+            )
+
+        if request is not None:
+            user = request.user
+            appointment = prescription.appointment
+
+            if (
+                user.role == "doctor"
+                and appointment.doctor.user_id!=user.id
+            ):
+                raise ValidationError(
+                    " A doctor can add medications only to their prescriptions"
+                )
+        return prescription

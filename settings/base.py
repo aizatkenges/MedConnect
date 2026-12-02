@@ -1,5 +1,8 @@
 from pathlib import Path
 from settings.conf import SECRET_KEY
+
+from celery.schedules import crontab
+from .celery import REDIS_URL
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -85,6 +88,21 @@ LANGUAGE_CODE = 'en-us'
 
 TIME_ZONE = 'UTC'
 
+CELERY_TIME_ZONE = TIME_ZONE
+
+CELERY_BEAT_SCHEDULE = {
+    "send-daily-medication-reminders": {
+        "task": (
+            "apps.prescriptions.tasks."
+            "send_daily_medication_reminders"
+        ),
+        "schedule": crontab(
+            hour=9,
+            minute=0,
+        ),
+    },
+}
+
 USE_I18N = True
 
 USE_TZ = True
@@ -95,3 +113,15 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 AUTH_USER_MODEL = "users.User"
+
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": REDIS_URL,
+        "OPTIONS": {
+            "CLIENT_CLASS": (
+                "django_redis.client.DefaultClient"
+            ),
+        },
+    }
+}
