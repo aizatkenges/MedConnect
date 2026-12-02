@@ -1,0 +1,148 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: MedConnect\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
+msgid "Restore selected objects"
+msgstr "Таңдалған объектілерді қалпына келтіру"
+
+#, python-format
+msgid "%(count)d object was restored."
+msgid_plural "%(count)d objects were restored."
+msgstr[0] "%(count)d объект қалпына келтірілді."
+msgstr[1] "%(count)d объект қалпына келтірілді."
+
+msgid "Business rule was violated."
+msgstr "Бизнес-ереже бұзылды."
+
+#, python-format
+msgid "Too many requests. Try again in %(seconds)d seconds."
+msgstr "Сұраныс тым көп. %(seconds)d секундтан кейін қайталаңыз."
+
+msgid "Authentication credentials were not provided."
+msgstr "Аутентификация деректері берілмеген."
+
+msgid "Not found."
+msgstr "Табылмады."
+
+msgid "General information"
+msgstr "Жалпы ақпарат"
+
+msgid "Role and language"
+msgstr "Рөл және тіл"
+
+msgid "Permissions"
+msgstr "Рұқсаттар"
+
+msgid "Date and time information"
+msgstr "Күні мен уақыты туралы ақпарат"
+
+msgid "Status"
+msgstr "Күйі"
+
+msgid "Deleted"
+msgstr "Жойылған"
+
+msgid "Not deleted"
+msgstr "Жойылмаған"
+
+msgid "Deactivate selected users"
+msgstr "Таңдалған пайдаланушыларды өшіру"
+
+#, python-format
+msgid "%(count)d user was deactivated."
+msgid_plural "%(count)d users were deactivated."
+msgstr[0] "%(count)d пайдаланушы өшірілді."
+msgstr[1] "%(count)d пайдаланушы өшірілді."
+
+msgid "Make selected users doctors"
+msgstr "Таңдалған пайдаланушыларды дәрігер ету"
+
+#, python-format
+msgid "%(count)d user became a doctor."
+msgid_plural "%(count)d users became doctors."
+msgstr[0] "%(count)d пайдаланушы дәрігер болды."
+msgstr[1] "%(count)d пайдаланушы дәрігер болды."
+
+msgid "Email is required."
+msgstr "Email міндетті."
+
+msgid "Patient"
+msgstr "Пациент"
+
+msgid "Doctor"
+msgstr "Дәрігер"
+
+msgid "Admin"
+msgstr "Әкімші"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "First name"
+msgstr "Аты"
+
+msgid "Last name"
+msgstr "Тегі"
+
+msgid "Role"
+msgstr "Рөлі"
+
+msgid "Phone must contain 10-15 digits, + is allowed at the start."
+msgstr "Телефон 10-15 саннан тұруы керек, басында + болуы мүмкін."
+
+msgid "Phone"
+msgstr "Телефон"
+
+msgid "Preferred language"
+msgstr "Таңдаулы тіл"
+
+msgid "Active"
+msgstr "Белсенді"
+
+msgid "Staff"
+msgstr "Қызметкер"
+
+msgid "User"
+msgstr "Пайдаланушы"
+
+msgid "Users"
+msgstr "Пайдаланушылар"
+
+msgid "Permission denied! You don't own this account."
+msgstr "Рұқсат жоқ! Бұл сіздің аккаунтыңыз емес."
+
+msgid "Only doctors can do this."
+msgstr "Мұны тек дәрігерлер жасай алады."
+
+msgid "Only patients can do this."
+msgstr "Мұны тек пациенттер жасай алады."
+
+msgid "Incorrect email or password."
+msgstr "Email немесе құпия сөз қате."
+
+msgid "This account is deactivated."
+msgstr "Бұл аккаунт өшірілген."
+
+msgid "A user with this email already exists."
+msgstr "Мұндай email-мен пайдаланушы бұрыннан бар."
+
+msgid "You can not register as an admin."
+msgstr "Әкімші ретінде тіркелуге болмайды."
+
+msgid "Account was deleted."
+msgstr "Аккаунт жойылды."
+
+msgid "English"
+msgstr "Ағылшын"
+
+msgid "Russian"
+msgstr "Орыс"
+
+msgid "Kazakh"
+msgstr "Қазақ"
