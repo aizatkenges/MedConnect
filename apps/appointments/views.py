@@ -9,6 +9,7 @@ from rest_framework.viewsets import ModelViewSet
 from django.db.models import QuerySet
 from django.utils.translation import gettext as _
 
+from .decorators import rate_limit
 from .models import Appointment
 from .permissions import AppointmentPermission
 from .serializers import (
@@ -58,6 +59,11 @@ class AppointmentViewSet(ModelViewSet):
             return queryset.filter(doctor__user=user)
         return queryset.filter(patient=user)
 
+    @rate_limit(scope="user", requests=10, period="minute")
+    def create(self, request: Request, *args, **kwargs) -> Response:
+        """Book an appointment (at most 10 bookings per minute per user)."""
+        return super().create(request, *args, **kwargs)
+
     def _change_status(self, transition: str) -> Response:
         """Apply a status transition if it is allowed from the current one."""
         appointment = self.get_object()
@@ -72,16 +78,19 @@ class AppointmentViewSet(ModelViewSet):
         return Response(AppointmentSerializer(appointment).data)
 
     @action(methods=("POST",), detail=True, url_path="confirm", url_name="confirm")
+    @rate_limit(scope="user", requests=30, period="minute")
     def confirm(self, request: Request, pk: str | None = None) -> Response:
         """Doctor confirms a pending appointment."""
         return self._change_status("confirm")
 
     @action(methods=("POST",), detail=True, url_path="complete", url_name="complete")
+    @rate_limit(scope="user", requests=30, period="minute")
     def complete(self, request: Request, pk: str | None = None) -> Response:
         """Doctor marks a confirmed appointment as completed."""
         return self._change_status("complete")
 
     @action(methods=("POST",), detail=True, url_path="cancel", url_name="cancel")
+    @rate_limit(scope="user", requests=30, period="minute")
     def cancel(self, request: Request, pk: str | None = None) -> Response:
         """Patient or doctor cancels an active appointment."""
         return self._change_status("cancel")
@@ -92,6 +101,7 @@ class AppointmentViewSet(ModelViewSet):
         url_path="available-slots",
         url_name="available-slots",
     )
+    @rate_limit(scope="user_or_ip", requests=10, period="minute")
     def available_slots(self, request: Request) -> Response:
         """Return free slots of a doctor: ?doctor=<id>&date=YYYY-MM-DD."""
         query = AvailableSlotsQuerySerializer(data=request.query_params)
