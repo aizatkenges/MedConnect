@@ -5,12 +5,16 @@ MEDICATION_CATEGORY_NAME_MAX_LENGTH = 50
 MEDICATION_NAME_MAX_LENGTH = 50
 MEDICATION_DOSAGE_MAX_LENGTH = 50
 MEDICATION_FREQUENCY_MAX_LENGTH = 50
+MAX_MEDICATIONS_PER_PRESCRIPTION = 10
+
 
 class Prescription(models.Model):
+    """Medical prescription written by a doctor for one appointment."""
+
     # Each appointment can have at most one prescription.
     appointment = models.OneToOneField(
-        "appointments.Appointment", 
-        on_delete=models.CASCADE, 
+        "appointments.Appointment",
+        on_delete=models.CASCADE,
         related_name="prescription",
         verbose_name=_("Appointment"),
     )
@@ -18,7 +22,7 @@ class Prescription(models.Model):
         verbose_name=_("Diagnosis"),
     )
     notes = models.TextField(
-        blank=True,    # The doctor can leave this empty.
+        blank=True,  # The doctor can leave this empty.
         verbose_name=_("Notes"),
     )
     created_at = models.DateTimeField(
@@ -34,7 +38,10 @@ class Prescription(models.Model):
     def __str__(self) -> str:
         return f"{_('Prescription')} #{self.pk}"
 
+
 class MedicationCategory(models.Model):
+    """Group of medications, for example antibiotics or painkillers."""
+
     # A category can be shared by many medications.
     name = models.CharField(
         max_length=MEDICATION_CATEGORY_NAME_MAX_LENGTH,
@@ -57,8 +64,11 @@ class MedicationCategory(models.Model):
 
     def __str__(self) -> str:
         return self.name
-    
+
+
 class Medication(models.Model):
+    """One medicine with dosage and course length inside a prescription."""
+
     # Each medication belongs to one prescription.
     prescription = models.ForeignKey(
         Prescription,
@@ -91,7 +101,7 @@ class Medication(models.Model):
         verbose_name=_("Duration in days"),
     )
     instructions = models.TextField(
-        blank=True, # Optional extra directions.
+        blank=True,  # Optional extra directions.
         verbose_name=_("Instunctions"),
     )
 

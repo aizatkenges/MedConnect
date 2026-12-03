@@ -62,8 +62,7 @@ def send_prescription_created_email(prescription_id: int) -> bool:
 
     # Use the patient's saved language or the project default.
     language = (
-        getattr(patient, "preferred_language", None)
-        or settings.LANGUAGE_CODE
+        getattr(patient, "preferred_language", None) or settings.LANGUAGE_CODE
     )
 
     # Build the subject and message in the patient's language.
@@ -107,8 +106,7 @@ def send_medication_added_email(medication_id: int) -> bool:
     patient = medication.prescription.appointment.patient
     patient_name = f"{patient.first_name} {patient.last_name}".strip()
     language = (
-        getattr(patient, "preferred_language", None)
-        or settings.LANGUAGE_CODE
+        getattr(patient, "preferred_language", None) or settings.LANGUAGE_CODE
     )
 
     # Build the medication details while the patient's language is active.

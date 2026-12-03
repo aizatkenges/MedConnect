@@ -1,20 +1,25 @@
+"""Views of the users app."""
+
 from typing import Any
 
 from django.utils.translation import gettext
-
 from rest_framework.decorators import action
-from rest_framework.mixins import RetrieveModelMixin
-from rest_framework.permissions import AllowAny, IsAuthenticated
-from rest_framework.request import Request as DRFRequest
-from rest_framework.response import Response as DRFResponse
+from rest_framework.mixins import ListModelMixin, RetrieveModelMixin
+from rest_framework.permissions import (
+    AllowAny,
+    BasePermission,
+    IsAuthenticated,
+)
+from rest_framework.request import Request
+from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
 from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED
 from rest_framework.viewsets import GenericViewSet
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from apps.users.throttles import LoginThrottle, RegisterThrottle
+from apps.users.decorators import rate_limit
 from apps.users.models import User
-from apps.users.permissions import IsUserOwner
+from apps.users.permissions import IsAdminRole, IsUserOwner
 from apps.users.serializers import (
     UserLoginSerializer,
     UserRegisterSerializer,
@@ -24,21 +29,35 @@ from apps.users.serializers import (
 from apps.users.services import UserService
 
 
-class UserViewSet(RetrieveModelMixin, GenericViewSet):
+class UserViewSet(ListModelMixin, RetrieveModelMixin, GenericViewSet):
+    """Registration, login and CRUD of the user accounts.
+
+    Create is the register action, read is the retrieve, me and list
+    (only for admins) actions, update and delete work with own account.
+    """
 
     queryset = User.objects.all()
     serializer_class = UserSerializer
     permission_classes = (IsAuthenticated, IsUserOwner)
-    http_method_names = ("get", "post", "put", "patch", "delete", "head", "options")
+    filterset_fields = ("role", "preferred_language")
+    http_method_names = (
+        "get",
+        "post",
+        "put",
+        "patch",
+        "delete",
+        "head",
+        "options",
+    )
 
-    def get_throttles(self) -> list:
-        if self.action == "login":
-            return [LoginThrottle()]
-        if self.action == "register":
-            return [RegisterThrottle()]
-        return super().get_throttles()
+    def get_permissions(self) -> list[BasePermission]:
+        """Return the list of permissions, only admins can list users."""
+        if self.action == "list":
+            return [IsAuthenticated(), IsAdminRole()]
+        return super().get_permissions()
 
     def get_serializer_class(self) -> type[BaseSerializer]:
+        """Return the serializer for the current action."""
         if self.action == "register":
             return UserRegisterSerializer
         if self.action == "login":
@@ -53,11 +72,15 @@ class UserViewSet(RetrieveModelMixin, GenericViewSet):
         url_path="register",
         permission_classes=(AllowAny,),
     )
-    def register(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
-        serializer: UserRegisterSerializer = self.get_serializer(data=request.data)
+    @rate_limit(scope="ip", requests=3, period="minute")
+    def register(
+        self, request: Request, *args: Any, **kwargs: Any
+    ) -> Response:
+        """Create a new account (3 requests per minute from one IP)."""
+        serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user: User = serializer.save()
-        return DRFResponse(UserSerializer(user).data, status=HTTP_201_CREATED)
+        return Response(UserSerializer(user).data, status=HTTP_201_CREATED)
 
     @action(
         methods=("POST",),
@@ -65,13 +88,15 @@ class UserViewSet(RetrieveModelMixin, GenericViewSet):
         url_path="login",
         permission_classes=(AllowAny,),
     )
-    def login(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
-        serializer: UserLoginSerializer = self.get_serializer(data=request.data)
+    @rate_limit(scope="ip", requests=5, period="minute")
+    def login(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Return JWT tokens (5 requests per minute from one IP)."""
+        serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user: User = serializer.validated_data["user"]
 
         refresh: RefreshToken = RefreshToken.for_user(user)
-        return DRFResponse(
+        return Response(
             data={
                 "id": user.pk,
                 "email": user.email,
@@ -88,26 +113,32 @@ class UserViewSet(RetrieveModelMixin, GenericViewSet):
         url_path="me",
         permission_classes=(IsAuthenticated,),
     )
-    def me(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
-        return DRFResponse(UserSerializer(request.user).data)
+    def me(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Return the account of the current user."""
+        return Response(UserSerializer(request.user).data)
 
-    def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+    def update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Update the profile of the account."""
         user: User = self.get_object()
-        serializer: UserUpdateSerializer = self.get_serializer(
+        serializer = self.get_serializer(
             user, data=request.data, partial=kwargs.pop("partial", False)
         )
         serializer.is_valid(raise_exception=True)
         updated: User = serializer.save()
-        return DRFResponse(UserSerializer(updated).data)
+        return Response(UserSerializer(updated).data)
 
-    def partial_update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+    def partial_update(
+        self, request: Request, *args: Any, **kwargs: Any
+    ) -> Response:
+        """Update only the sent fields of the profile."""
         kwargs["partial"] = True
         return self.update(request, *args, **kwargs)
 
-    def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+    def destroy(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Delete the account (soft delete)."""
         user: User = self.get_object()
         UserService.delete_account(user)
-        return DRFResponse(
+        return Response(
             data={"detail": gettext("Account was deleted.")},
             status=HTTP_200_OK,
         )

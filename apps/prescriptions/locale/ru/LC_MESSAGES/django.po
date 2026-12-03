@@ -1,0 +1,220 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: MedConnect\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 18:57+0500\n"
+"PO-Revision-Date: 2026-12-03 19:00+0500\n"
+"Last-Translator: MedConnect\n"
+"Language-Team: ru\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+msgid "Appointment"
+msgstr "Приём"
+
+msgid "Prescription details"
+msgstr "Данные рецепта"
+
+msgid "Record information"
+msgstr "Информация о записи"
+
+msgid "Category details"
+msgstr "Данные категории"
+
+msgid "Availability"
+msgstr "Доступность"
+
+msgid "Activate selected categories"
+msgstr "Активировать выбранные категории"
+
+#, python-format
+msgid "%(count)d category activated."
+msgid_plural "%(count)d categories activated."
+msgstr[0] "Активирована %(count)d категория."
+msgstr[1] "Активировано %(count)d категории."
+msgstr[2] "Активировано %(count)d категорий."
+
+msgid "Deactivate selected categories"
+msgstr "Деактивировать выбранные категории"
+
+#, python-format
+msgid "%(count)d category deactivated."
+msgid_plural "%(count)d categories deactivated."
+msgstr[0] "Деактивирована %(count)d категория."
+msgstr[1] "Деактивировано %(count)d категории."
+msgstr[2] "Деактивировано %(count)d категорий."
+
+msgid "Prescription and category"
+msgstr "Рецепт и категория"
+
+msgid "Medication details"
+msgstr "Данные лекарства"
+
+msgid "Diagnosis"
+msgstr "Диагноз"
+
+msgid "Notes"
+msgstr "Заметки"
+
+msgid "Created_at"
+msgstr "Дата создания"
+
+msgid "Prescription"
+msgstr "Рецепт"
+
+msgid "Prescriptions"
+msgstr "Рецепты"
+
+msgid "Name"
+msgstr "Название"
+
+msgid "Description"
+msgstr "Описание"
+
+msgid "Is active"
+msgstr "Активна"
+
+msgid "Medication category"
+msgstr "Категория лекарств"
+
+msgid "Medication categories"
+msgstr "Категории лекарств"
+
+msgid "Category"
+msgstr "Категория"
+
+msgid "Dosage"
+msgstr "Дозировка"
+
+msgid "Frequency"
+msgstr "Частота приёма"
+
+msgid "Duration in days"
+msgstr "Длительность в днях"
+
+msgid "Instunctions"
+msgstr "Инструкции"
+
+msgid "Medication"
+msgstr "Лекарство"
+
+msgid "Medications"
+msgstr "Лекарства"
+
+msgid "You do not have permission to access this prescription"
+msgstr "У вас нет доступа к этому рецепту"
+
+msgid "You do not have permission to access this medication"
+msgstr "У вас нет доступа к этому лекарству"
+
+msgid "Only an admin can manage medication categories"
+msgstr "Управлять категориями лекарств может только администратор"
+
+msgid "The appointment of a prescription cannot be changed."
+msgstr "Приём в рецепте нельзя изменить."
+
+msgid "A doctor can create prescriptions only for their appointments"
+msgstr "Врач может выписывать рецепты только по своим приёмам"
+
+msgid "Duration must be at least one day."
+msgstr "Длительность должна быть не менее одного дня."
+
+msgid "An inactive category cannot be assigned to a medication"
+msgstr "Неактивную категорию нельзя назначить лекарству"
+
+msgid "The prescription of a medication cannot be changed"
+msgstr "Рецепт у лекарства нельзя изменить"
+
+msgid "A doctor can add medications only to their prescriptions"
+msgstr "Врач может добавлять лекарства только в свои рецепты"
+
+msgid "A prescription cannot be issued for a cancelled appointment."
+msgstr "Нельзя выписать рецепт на отменённый приём."
+
+#, python-format
+msgid "A prescription cannot contain more than %(limit)d medications."
+msgstr "В рецепте не может быть больше %(limit)d лекарств."
+
+#, python-format
+msgid "%(days)d day"
+msgid_plural "%(days)d days"
+msgstr[0] "%(days)d день"
+msgstr[1] "%(days)d дня"
+msgstr[2] "%(days)d дней"
+
+#, python-format
+msgid ""
+"Medication: %(name)s\n"
+"Dosage: %(dosage)s\n"
+"Frequency: %(frequency)s\n"
+"Duration: %(duration)s\n"
+"Instructions: %(instructions)s"
+msgstr ""
+"Лекарство: %(name)s\n"
+"Дозировка: %(dosage)s\n"
+"Частота приёма: %(frequency)s\n"
+"Длительность: %(duration)s\n"
+"Инструкции: %(instructions)s"
+
+msgid "No extra instructions"
+msgstr "Дополнительных указаний нет"
+
+msgid "A new prescription has been created"
+msgstr "Создан новый рецепт"
+
+#, python-format
+msgid ""
+"Hello %(patient_name)s,\n"
+"\n"
+"Dr. %(doctor_name)s created a new prescription for your appointment.\n"
+"\n"
+"Diagnosis: %(diagnosis)s"
+msgstr ""
+"Здравствуйте, %(patient_name)s!\n"
+"\n"
+"Врач %(doctor_name)s создал(а) новый рецепт по вашему приёму.\n"
+"\n"
+"Диагноз: %(diagnosis)s"
+
+msgid "Medication added to your prescription"
+msgstr "В ваш рецепт добавлено лекарство"
+
+#, python-format
+msgid ""
+"Hello %(patient_name)s,\n"
+"\n"
+"A medication was added to your prescription.\n"
+"\n"
+"%(details)s"
+msgstr ""
+"Здравствуйте, %(patient_name)s!\n"
+"\n"
+"В ваш рецепт добавлено лекарство.\n"
+"\n"
+"%(details)s"
+
+msgid "Daily medication reminder"
+msgstr "Ежедневное напоминание о лекарстве"
+
+#, python-format
+msgid ""
+"Hello %(patient_name)s,\n"
+"\n"
+"Remember to take your medication today.\n"
+"\n"
+"%(details)s"
+msgstr ""
+"Здравствуйте, %(patient_name)s!\n"
+"\n"
+"Не забудьте сегодня принять лекарство.\n"
+"\n"
+"%(details)s"

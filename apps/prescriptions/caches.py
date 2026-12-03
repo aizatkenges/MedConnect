@@ -3,16 +3,16 @@ from django.core.cache import cache
 from .models import MedicationCategory
 from .serializers import MedicationCategorySerializer
 
+
 class ActiveMedicationCategoriesCacheAccessor:
-    """Stores active medication categories in the cache"""
+    """Stores active medication categories in the cache."""
 
     CACHE_KEY = "prescriptions:active-medication-categories"
-    TIMEOUT = 60 * 5 # 5 MINUTES
+    TIMEOUT = 60 * 5  # 5 MINUTES
 
     @classmethod
     def get(cls) -> list:
-        """Return active categories from cache or database"""
-
+        """Return active categories from cache or database."""
         categories_data = cache.get(cls.CACHE_KEY)
 
         if categories_data is None:
@@ -21,7 +21,7 @@ class ActiveMedicationCategoriesCacheAccessor:
             )
             serializer = MedicationCategorySerializer(
                 categories,
-                many = True,
+                many=True,
             )
 
             categories_data = list(serializer.data)
@@ -35,6 +35,5 @@ class ActiveMedicationCategoriesCacheAccessor:
 
     @classmethod
     def delete(cls) -> None:
-        """Remove active categories from the cache"""
-
+        """Remove active categories from the cache."""
         cache.delete(cls.CACHE_KEY)

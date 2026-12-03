@@ -1,7 +1,9 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: MedConnect\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 19:04+0500\n"
 "Language: kk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -16,19 +18,6 @@ msgid "%(count)d object was restored."
 msgid_plural "%(count)d objects were restored."
 msgstr[0] "%(count)d объект қалпына келтірілді."
 msgstr[1] "%(count)d объект қалпына келтірілді."
-
-msgid "Business rule was violated."
-msgstr "Бизнес-ереже бұзылды."
-
-#, python-format
-msgid "Too many requests. Try again in %(seconds)d seconds."
-msgstr "Сұраныс тым көп. %(seconds)d секундтан кейін қайталаңыз."
-
-msgid "Authentication credentials were not provided."
-msgstr "Аутентификация деректері берілмеген."
-
-msgid "Not found."
-msgstr "Табылмады."
 
 msgid "General information"
 msgstr "Жалпы ақпарат"
@@ -69,6 +58,19 @@ msgid_plural "%(count)d users became doctors."
 msgstr[0] "%(count)d пайдаланушы дәрігер болды."
 msgstr[1] "%(count)d пайдаланушы дәрігер болды."
 
+msgid "Business rule was violated."
+msgstr "Бизнес-ереже бұзылды."
+
+#, python-format
+msgid "Too many requests. Try again in %(seconds)d seconds."
+msgstr "Сұраныс тым көп. %(seconds)d секундтан кейін қайталаңыз."
+
+msgid "Authentication credentials were not provided."
+msgstr "Аутентификация деректері берілмеген."
+
+msgid "Not found."
+msgstr "Табылмады."
+
 msgid "Email is required."
 msgstr "Email міндетті."
 
@@ -80,6 +82,15 @@ msgstr "Дәрігер"
 
 msgid "Admin"
 msgstr "Әкімші"
+
+msgid "English"
+msgstr "Ағылшын"
+
+msgid "Russian"
+msgstr "Орыс"
+
+msgid "Kazakh"
+msgstr "Қазақ"
 
 msgid "Email"
 msgstr "Email"
@@ -117,6 +128,10 @@ msgstr "Пайдаланушылар"
 msgid "Permission denied! You don't own this account."
 msgstr "Рұқсат жоқ! Бұл сіздің аккаунтыңыз емес."
 
+#| msgid "Only patients can do this."
+msgid "Only admins can do this."
+msgstr "Мұны тек әкімшілер жасай алады."
+
 msgid "Only doctors can do this."
 msgstr "Мұны тек дәрігерлер жасай алады."
 
@@ -135,14 +150,32 @@ msgstr "Мұндай email-мен пайдаланушы бұрыннан бар
 msgid "You can not register as an admin."
 msgstr "Әкімші ретінде тіркелуге болмайды."
 
+msgid "Welcome to MedConnect"
+msgstr "MedConnect-ке қош келдіңіз"
+
+#, python-format
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"Your MedConnect account was created. Now you can book appointments with doctors."
+msgstr ""
+"Сәлем, %(name)s!\n"
+"\n"
+"MedConnect аккаунтыңыз жасалды. Енді дәрігерлерге қабылдауға жаза аласыз."
+
+#| msgid "Account was deleted."
+msgid "Your MedConnect account was deleted"
+msgstr "MedConnect аккаунтыңыз жойылды"
+
+#, python-format
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"Your MedConnect account was deleted. Your personal data will be erased in %(days)d days."
+msgstr ""
+"Сәлем, %(name)s!\n"
+"\n"
+"MedConnect аккаунтыңыз жойылды. Жеке деректеріңіз %(days)d күннен кейін өшіріледі."
+
 msgid "Account was deleted."
 msgstr "Аккаунт жойылды."
-
-msgid "English"
-msgstr "Ағылшын"
-
-msgid "Russian"
-msgstr "Орыс"
-
-msgid "Kazakh"
-msgstr "Қазақ"
