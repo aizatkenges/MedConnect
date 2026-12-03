@@ -1,0 +1,217 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: MedConnect\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 18:57+0500\n"
+"PO-Revision-Date: 2026-12-03 19:00+0500\n"
+"Last-Translator: MedConnect\n"
+"Language-Team: kk\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Appointment"
+msgstr "Қабылдау"
+
+msgid "Prescription details"
+msgstr "Рецепт деректері"
+
+msgid "Record information"
+msgstr "Жазба туралы ақпарат"
+
+msgid "Category details"
+msgstr "Санат деректері"
+
+msgid "Availability"
+msgstr "Қолжетімділік"
+
+msgid "Activate selected categories"
+msgstr "Таңдалған санаттарды белсендіру"
+
+#, python-format
+msgid "%(count)d category activated."
+msgid_plural "%(count)d categories activated."
+msgstr[0] "%(count)d санат белсендірілді."
+msgstr[1] "%(count)d санат белсендірілді."
+
+msgid "Deactivate selected categories"
+msgstr "Таңдалған санаттарды өшіру"
+
+#, python-format
+msgid "%(count)d category deactivated."
+msgid_plural "%(count)d categories deactivated."
+msgstr[0] "%(count)d санат өшірілді."
+msgstr[1] "%(count)d санат өшірілді."
+
+msgid "Prescription and category"
+msgstr "Рецепт және санат"
+
+msgid "Medication details"
+msgstr "Дәрі деректері"
+
+msgid "Diagnosis"
+msgstr "Диагноз"
+
+msgid "Notes"
+msgstr "Ескертпелер"
+
+msgid "Created_at"
+msgstr "Жасалған күні"
+
+msgid "Prescription"
+msgstr "Рецепт"
+
+msgid "Prescriptions"
+msgstr "Рецепттер"
+
+msgid "Name"
+msgstr "Атауы"
+
+msgid "Description"
+msgstr "Сипаттама"
+
+msgid "Is active"
+msgstr "Белсенді"
+
+msgid "Medication category"
+msgstr "Дәрі санаты"
+
+msgid "Medication categories"
+msgstr "Дәрі санаттары"
+
+msgid "Category"
+msgstr "Санат"
+
+msgid "Dosage"
+msgstr "Дозасы"
+
+msgid "Frequency"
+msgstr "Қабылдау жиілігі"
+
+msgid "Duration in days"
+msgstr "Ұзақтығы (күн)"
+
+msgid "Instunctions"
+msgstr "Нұсқаулық"
+
+msgid "Medication"
+msgstr "Дәрі"
+
+msgid "Medications"
+msgstr "Дәрілер"
+
+msgid "You do not have permission to access this prescription"
+msgstr "Сізде бұл рецептке қол жеткізуге рұқсат жоқ"
+
+msgid "You do not have permission to access this medication"
+msgstr "Сізде бұл дәріге қол жеткізуге рұқсат жоқ"
+
+msgid "Only an admin can manage medication categories"
+msgstr "Дәрі санаттарын тек әкімші басқара алады"
+
+msgid "The appointment of a prescription cannot be changed."
+msgstr "Рецепттегі қабылдауды өзгертуге болмайды."
+
+msgid "A doctor can create prescriptions only for their appointments"
+msgstr "Дәрігер рецептті тек өз қабылдауларына жаза алады"
+
+msgid "Duration must be at least one day."
+msgstr "Ұзақтығы кемінде бір күн болуы керек."
+
+msgid "An inactive category cannot be assigned to a medication"
+msgstr "Белсенді емес санатты дәріге тағайындауға болмайды"
+
+msgid "The prescription of a medication cannot be changed"
+msgstr "Дәрінің рецептін өзгертуге болмайды"
+
+msgid "A doctor can add medications only to their prescriptions"
+msgstr "Дәрігер дәріні тек өз рецептеріне қоса алады"
+
+msgid "A prescription cannot be issued for a cancelled appointment."
+msgstr "Бас тартылған қабылдауға рецепт жазуға болмайды."
+
+#, python-format
+msgid "A prescription cannot contain more than %(limit)d medications."
+msgstr "Рецептте %(limit)d дәріден артық болмауы керек."
+
+#, python-format
+msgid "%(days)d day"
+msgid_plural "%(days)d days"
+msgstr[0] "%(days)d күн"
+msgstr[1] "%(days)d күн"
+
+#, python-format
+msgid ""
+"Medication: %(name)s\n"
+"Dosage: %(dosage)s\n"
+"Frequency: %(frequency)s\n"
+"Duration: %(duration)s\n"
+"Instructions: %(instructions)s"
+msgstr ""
+"Дәрі: %(name)s\n"
+"Дозасы: %(dosage)s\n"
+"Қабылдау жиілігі: %(frequency)s\n"
+"Ұзақтығы: %(duration)s\n"
+"Нұсқаулық: %(instructions)s"
+
+msgid "No extra instructions"
+msgstr "Қосымша нұсқаулар жоқ"
+
+msgid "A new prescription has been created"
+msgstr "Жаңа рецепт жасалды"
+
+#, python-format
+msgid ""
+"Hello %(patient_name)s,\n"
+"\n"
+"Dr. %(doctor_name)s created a new prescription for your appointment.\n"
+"\n"
+"Diagnosis: %(diagnosis)s"
+msgstr ""
+"Сәлем, %(patient_name)s!\n"
+"\n"
+"Дәрігер %(doctor_name)s қабылдауыңыз бойынша жаңа рецепт жазды.\n"
+"\n"
+"Диагноз: %(diagnosis)s"
+
+msgid "Medication added to your prescription"
+msgstr "Рецептіңізге дәрі қосылды"
+
+#, python-format
+msgid ""
+"Hello %(patient_name)s,\n"
+"\n"
+"A medication was added to your prescription.\n"
+"\n"
+"%(details)s"
+msgstr ""
+"Сәлем, %(patient_name)s!\n"
+"\n"
+"Рецептіңізге дәрі қосылды.\n"
+"\n"
+"%(details)s"
+
+msgid "Daily medication reminder"
+msgstr "Дәрі туралы күнделікті еске салу"
+
+#, python-format
+msgid ""
+"Hello %(patient_name)s,\n"
+"\n"
+"Remember to take your medication today.\n"
+"\n"
+"%(details)s"
+msgstr ""
+"Сәлем, %(patient_name)s!\n"
+"\n"
+"Бүгін дәріні қабылдауды ұмытпаңыз.\n"
+"\n"
+"%(details)s"

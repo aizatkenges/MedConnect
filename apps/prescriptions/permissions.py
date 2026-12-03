@@ -1,22 +1,22 @@
-from typing import Any
-
+from django.utils.translation import gettext_lazy as _
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 from rest_framework.request import Request
 from rest_framework.views import APIView
-from django.utils.translation import gettext_lazy as _
 
 from .models import Medication, MedicationCategory, Prescription
 
+
 class PrescriptionPermission(BasePermission):
-    """Controls access to prescription objects"""
+    """Controls access to prescription objects."""
 
     message = _("You do not have permission to access this prescription")
 
     def has_permission(
-            self,
-            request: Request,
-            view: APIView,
-    )-> bool:
+        self,
+        request: Request,
+        view: APIView,
+    ) -> bool:
+        """Check the access to the whole endpoint."""
         user = request.user
 
         if not user.is_authenticated:
@@ -29,11 +29,12 @@ class PrescriptionPermission(BasePermission):
         return user.role in ("doctor", "admin")
 
     def has_object_permission(
-            self, 
-            request: Request, 
-            view : APIView,
-            obj: Prescription,
+        self,
+        request: Request,
+        view: APIView,
+        obj: Prescription,
     ) -> bool:
+        """Check the access to one object."""
         user = request.user
 
         if user.role == "admin":
@@ -51,17 +52,17 @@ class PrescriptionPermission(BasePermission):
         return appointment.doctor.user_id == user.id
 
 
-
 class MedicationPermission(BasePermission):
-    """Controls access to medication objects"""
+    """Controls access to medication objects."""
 
     message = _("You do not have permission to access this medication")
 
     def has_permission(
-        self, 
-        request: Request, 
-        view : APIView,
+        self,
+        request: Request,
+        view: APIView,
     ) -> bool:
+        """Check the access to the whole endpoint."""
         user = request.user
 
         if not user.is_authenticated:
@@ -73,59 +74,54 @@ class MedicationPermission(BasePermission):
         return user.role in ("doctor", "admin")
 
     def has_object_permission(
-            self, 
-            request: Request, 
-            view : APIView,
-            obj: Medication,
-        ) -> bool:
-            user = request.user
+        self,
+        request: Request,
+        view: APIView,
+        obj: Medication,
+    ) -> bool:
+        """Check the access to one object."""
+        user = request.user
 
-            if user.role == "admin":
-                    return True
-            
-            appointment = obj.prescription.appointment
-            
-                 
-            if request.method in SAFE_METHODS:
-                return (
-                    appointment.patient_id == user.id
-                    or appointment.doctor.user_id == user.id
-                )
-             
-            return appointment.doctor.user_id == user.id
-            
+        if user.role == "admin":
+            return True
 
+        appointment = obj.prescription.appointment
+
+        if request.method in SAFE_METHODS:
+            return (
+                appointment.patient_id == user.id
+                or appointment.doctor.user_id == user.id
+            )
+
+        return appointment.doctor.user_id == user.id
 
 
 class MedicationCategoryPermission(BasePermission):
-    """Allows everyone authenticated to read categories"""
+    """Allows everyone authenticated to read categories."""
 
     message = _("Only an admin can manage medication categories")
 
     def has_permission(
-        self, 
-        request: Request, 
-        view : APIView,
-        ) -> bool:
+        self,
+        request: Request,
+        view: APIView,
+    ) -> bool:
+        """Check the access to the whole endpoint."""
         user = request.user
-    
+
         if not user.is_authenticated:
             return False
-    
+
         if request.method in SAFE_METHODS:
             return True
-    
+
         return user.role == "admin"
 
     def has_object_permission(
-        self, 
-        request: Request, 
-        view : APIView,
-        obj: MedicationCategory
+        self, request: Request, view: APIView, obj: MedicationCategory
     ) -> bool:
+        """Check the access to one object."""
         if request.method in SAFE_METHODS:
             return True
-     
+
         return request.user.role == "admin"
-     
-     

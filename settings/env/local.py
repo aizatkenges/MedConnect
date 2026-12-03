@@ -1,4 +1,4 @@
-from settings.base import *  
+from settings.base import *
 
 DEBUG = True
 ALLOWED_HOSTS = []
@@ -10,6 +10,4 @@ DATABASES = {
     }
 }
 
-EMAIL_BACKEND = (
-    "django.core.mail.backends.console.EmailBackend"
-)
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"

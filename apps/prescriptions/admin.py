@@ -1,4 +1,6 @@
 from django.contrib import admin, messages
+from django.db.models import QuerySet
+from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
@@ -7,6 +9,8 @@ from .models import Medication, MedicationCategory, Prescription
 
 @admin.register(Prescription)
 class PrescriptionAdmin(admin.ModelAdmin):
+    """Admin page of the prescriptions."""
+
     # Columns shown for each prescription in the admin list.
     list_display = (
         "id",
@@ -31,15 +35,24 @@ class PrescriptionAdmin(admin.ModelAdmin):
 
     # Group fields on the prescription edit page.
     fieldsets = (
-        (_("Appointment"), {
-            "fields": ("appointment",),
-        }),
-        (_("Prescription details"), {
-            "fields": ("diagnosis", "notes"),
-        }),
-        (_("Record information"), {
-            "fields": ("id", "created_at"),
-        }),
+        (
+            _("Appointment"),
+            {
+                "fields": ("appointment",),
+            },
+        ),
+        (
+            _("Prescription details"),
+            {
+                "fields": ("diagnosis", "notes"),
+            },
+        ),
+        (
+            _("Record information"),
+            {
+                "fields": ("id", "created_at"),
+            },
+        ),
     )
 
     ordering = ("-created_at",)
@@ -49,6 +62,8 @@ class PrescriptionAdmin(admin.ModelAdmin):
 
 @admin.register(MedicationCategory)
 class MedicationCategoryAdmin(admin.ModelAdmin):
+    """Admin page of the medication categories."""
+
     list_display = (
         "id",
         "name",
@@ -70,15 +85,24 @@ class MedicationCategoryAdmin(admin.ModelAdmin):
     list_filter = ("is_active",)
 
     fieldsets = (
-        (_("Category details"), {
-            "fields": ("name", "description"),
-        }),
-        (_("Availability"), {
-            "fields": ("is_active",),
-        }),
-        (_("Record information"), {
-            "fields": ("id",),
-        }),
+        (
+            _("Category details"),
+            {
+                "fields": ("name", "description"),
+            },
+        ),
+        (
+            _("Availability"),
+            {
+                "fields": ("is_active",),
+            },
+        ),
+        (
+            _("Record information"),
+            {
+                "fields": ("id",),
+            },
+        ),
     )
 
     ordering = ("name",)
@@ -90,7 +114,10 @@ class MedicationCategoryAdmin(admin.ModelAdmin):
 
     # These actions appear after selecting category rows.
     @admin.action(description=_("Activate selected categories"))
-    def activate_categories(self, request, queryset):
+    def activate_categories(
+        self, request: HttpRequest, queryset: QuerySet[MedicationCategory]
+    ) -> None:
+        """Make the selected categories active."""
         updated_count = queryset.update(is_active=True)
 
         # Pick the translated message based on the number of rows updated.
@@ -103,7 +130,10 @@ class MedicationCategoryAdmin(admin.ModelAdmin):
         self.message_user(request, message, messages.SUCCESS)
 
     @admin.action(description=_("Deactivate selected categories"))
-    def deactivate_categories(self, request, queryset):
+    def deactivate_categories(
+        self, request: HttpRequest, queryset: QuerySet[MedicationCategory]
+    ) -> None:
+        """Make the selected categories inactive."""
         updated_count = queryset.update(is_active=False)
 
         message = ngettext(
@@ -117,6 +147,8 @@ class MedicationCategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Medication)
 class MedicationAdmin(admin.ModelAdmin):
+    """Admin page of the medications."""
+
     list_display = (
         "id",
         "name",
@@ -142,7 +174,7 @@ class MedicationAdmin(admin.ModelAdmin):
         "prescription__notes",
     )
 
-    # These filters use Medication, MedicationCategory, and Prescription fields.
+    # Filters use fields of the medication and the related models.
     list_filter = (
         "category",
         "prescription__created_at",
@@ -162,21 +194,30 @@ class MedicationAdmin(admin.ModelAdmin):
 
     # Translate the section titles on the medication edit page.
     fieldsets = (
-        (_("Prescription and category"), {
-            "fields": ("prescription", "category"),
-        }),
-        (_("Medication details"), {
-            "fields": (
-                "name",
-                "dosage",
-                "frequency",
-                "duration_days",
-                "instructions",
-            ),
-        }),
-        (_("Record information"), {
-            "fields": ("id",),
-        }),
+        (
+            _("Prescription and category"),
+            {
+                "fields": ("prescription", "category"),
+            },
+        ),
+        (
+            _("Medication details"),
+            {
+                "fields": (
+                    "name",
+                    "dosage",
+                    "frequency",
+                    "duration_days",
+                    "instructions",
+                ),
+            },
+        ),
+        (
+            _("Record information"),
+            {
+                "fields": ("id",),
+            },
+        ),
     )
 
     ordering = ("name",)

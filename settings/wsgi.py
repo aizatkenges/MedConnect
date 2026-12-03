@@ -1,5 +1,4 @@
-"""
-WSGI config for MedConnect project.
+"""WSGI config for MedConnect project.
 
 It exposes the WSGI callable as a module-level variable named ``application``.
 
