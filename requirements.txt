@@ -1,0 +1,8 @@
+Django
+djangorestframework
+django-filter
+ruff
+python-decouple
+celery
+redis
+django-redis

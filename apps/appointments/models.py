@@ -18,7 +18,7 @@ class Appointment(models.Model):
         related_name='appointments',
     )
     doctor = models.ForeignKey(
-        'doctors.DoctorProfile',
+        'doctor.DoctorProfile',
         on_delete=models.CASCADE,
         related_name='appointments',
     )
@@ -65,3 +65,4 @@ class Appointment(models.Model):
     def cancel(self) -> None:
         self.status = self.Status.CANCELLED
         self.save(update_fields=['status'])
+        
