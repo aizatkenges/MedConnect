@@ -1,10 +1,22 @@
 from datetime import date, datetime, time, timedelta
 
+from django.core.cache import cache
+
 from apps.doctor.models import DoctorProfile, DoctorSchedule
 
 from .models import Appointment
 
 SLOT_MINUTES = 30
+SLOTS_CACHE_TTL = 60  # seconds
+
+
+def _slots_cache_key(doctor_id: int, day: date) -> str:
+    return f"appointments:slots:{doctor_id}:{day.isoformat()}"
+
+
+def invalidate_slots_cache(doctor_id: int, day: date) -> None:
+    """Drop cached slots of a doctor for one date."""
+    cache.delete(_slots_cache_key(doctor_id, day))
 
 
 def get_available_slots(doctor: DoctorProfile, day: date) -> list[time]:
@@ -12,7 +24,13 @@ def get_available_slots(doctor: DoctorProfile, day: date) -> list[time]:
 
     Slots are cut from the doctor's schedule for that weekday, then
     already booked (non-cancelled) and past slots are removed.
+    The result is cached in Redis for SLOTS_CACHE_TTL seconds.
     """
+    cache_key = _slots_cache_key(doctor.pk, day)
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return cached
+
     weekday = day.strftime("%A").lower()
     schedules = [
         s for s in DoctorSchedule.objects.filter(doctor=doctor)
@@ -36,4 +54,6 @@ def get_available_slots(doctor: DoctorProfile, day: date) -> list[time]:
                 slots.append(current.time())
             current += step
 
-    return sorted(slots)
+    slots.sort()
+    cache.set(cache_key, slots, timeout=SLOTS_CACHE_TTL)
+    return slots
