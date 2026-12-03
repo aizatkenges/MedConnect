@@ -52,8 +52,7 @@ class PrescriptionViewSet(ModelViewSet):
         """Return all medications belonging to one prescription"""
 
         prescription = self.get_object()
-        medications = prescription.medications.objects.all()
-
+        medications = prescription.medications.all()
         serializer = MedicationSerializer(
             medications,
             many=True,
@@ -156,7 +155,7 @@ class MedicationViewSet(ModelViewSet):
     def get_queryset(self):
         """Return medications visible to the current user"""
 
-        self.queryset = super().get_queryset()
+        queryset = super().get_queryset()
         user = self.request.user
 
         if not user.is_authenticated:

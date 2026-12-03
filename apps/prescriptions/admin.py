@@ -1,6 +1,9 @@
 from django.contrib import admin, messages
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 
 from .models import Medication, MedicationCategory, Prescription
+
 
 @admin.register(Prescription)
 class PrescriptionAdmin(admin.ModelAdmin):
@@ -28,13 +31,13 @@ class PrescriptionAdmin(admin.ModelAdmin):
 
     # Group fields on the prescription edit page.
     fieldsets = (
-        ("Appointment", {
+        (_("Appointment"), {
             "fields": ("appointment",),
         }),
-        ("Prescription details", {
+        (_("Prescription details"), {
             "fields": ("diagnosis", "notes"),
         }),
-        ("Record information", {
+        (_("Record information"), {
             "fields": ("id", "created_at"),
         }),
     )
@@ -52,6 +55,8 @@ class MedicationCategoryAdmin(admin.ModelAdmin):
         "is_active",
     )
     list_display_links = ("id", "name")
+
+    # Change category availability directly from the admin list.
     list_editable = ("is_active",)
 
     readonly_fields = ("id",)
@@ -65,13 +70,13 @@ class MedicationCategoryAdmin(admin.ModelAdmin):
     list_filter = ("is_active",)
 
     fieldsets = (
-        ("Category details", {
+        (_("Category details"), {
             "fields": ("name", "description"),
         }),
-        ("Availability", {
+        (_("Availability"), {
             "fields": ("is_active",),
         }),
-        ("Record information", {
+        (_("Record information"), {
             "fields": ("id",),
         }),
     )
@@ -84,23 +89,30 @@ class MedicationCategoryAdmin(admin.ModelAdmin):
     )
 
     # These actions appear after selecting category rows.
-    @admin.action(description="Activate selected categories")
+    @admin.action(description=_("Activate selected categories"))
     def activate_categories(self, request, queryset):
         updated_count = queryset.update(is_active=True)
-        self.message_user(
-            request,
-            f"{updated_count} category/categories activated.",
-            messages.SUCCESS,
-        )
 
-    @admin.action(description="Deactivate selected categories")
+        # Pick the translated message based on the number of rows updated.
+        message = ngettext(
+            "%(count)d category activated.",
+            "%(count)d categories activated.",
+            updated_count,
+        ) % {"count": updated_count}
+
+        self.message_user(request, message, messages.SUCCESS)
+
+    @admin.action(description=_("Deactivate selected categories"))
     def deactivate_categories(self, request, queryset):
         updated_count = queryset.update(is_active=False)
-        self.message_user(
-            request,
-            f"{updated_count} category/categories deactivated.",
-            messages.SUCCESS,
-        )
+
+        message = ngettext(
+            "%(count)d category deactivated.",
+            "%(count)d categories deactivated.",
+            updated_count,
+        ) % {"count": updated_count}
+
+        self.message_user(request, message, messages.SUCCESS)
 
 
 @admin.register(Medication)
@@ -148,11 +160,12 @@ class MedicationAdmin(admin.ModelAdmin):
         "prescription",
     )
 
+    # Translate the section titles on the medication edit page.
     fieldsets = (
-        ("Prescription and category", {
+        (_("Prescription and category"), {
             "fields": ("prescription", "category"),
         }),
-        ("Medication details", {
+        (_("Medication details"), {
             "fields": (
                 "name",
                 "dosage",
@@ -161,7 +174,7 @@ class MedicationAdmin(admin.ModelAdmin):
                 "instructions",
             ),
         }),
-        ("Record information", {
+        (_("Record information"), {
             "fields": ("id",),
         }),
     )

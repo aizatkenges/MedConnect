@@ -1,5 +1,7 @@
 from rest_framework.serializers import ModelSerializer, ValidationError
 
+from django.utils.translation import gettext as _
+
 from .models import Medication, MedicationCategory, Prescription
 
 class PrescriptionSerializer(ModelSerializer):
@@ -25,9 +27,10 @@ class PrescriptionSerializer(ModelSerializer):
             and appointment != self.instance.appointment
         ):
             raise ValidationError(
-                "The appointment of a prescription cannot be changed."
+                _(
+                    "The appointment of a prescription cannot be changed."
+                )
             )
-
         request = self.context.get("request")
 
         if request is not None:
@@ -38,9 +41,10 @@ class PrescriptionSerializer(ModelSerializer):
                 and appointment.doctor.user_id != user.id
             ):
                 raise ValidationError(
-                    "A doctor can create prescriptions only for their appointments"
+                    _(
+                        "A doctor can create prescriptions only for their appointments"
                 )
-        
+            )
         return appointment
 
 class MedicationCategorySerializer(ModelSerializer):
@@ -79,7 +83,7 @@ class MedicationSerializer(ModelSerializer):
 
         if duration_days < 1 :
             raise ValidationError(
-                "Duration must be at least one day."
+                _("Duration must be at least one day.")
             )
         return duration_days
 
@@ -96,7 +100,7 @@ class MedicationSerializer(ModelSerializer):
 
         if not category.is_active and not category_is_unchanged:
             raise ValidationError(
-                "An inactive category cannot be assigned to a medication"
+                _("An inactive category cannot be assigned to a medication")
             )
         return category
 
@@ -110,7 +114,7 @@ class MedicationSerializer(ModelSerializer):
             and prescription != self.instance.prescription
         ):
             raise ValidationError(
-                "The prescription of a medication cannot be changed"
+                _("The prescription of a medication cannot be changed")
             )
 
         if request is not None:
@@ -122,6 +126,6 @@ class MedicationSerializer(ModelSerializer):
                 and appointment.doctor.user_id!=user.id
             ):
                 raise ValidationError(
-                    " A doctor can add medications only to their prescriptions"
+                    _("A doctor can add medications only to their prescriptions")
                 )
         return prescription

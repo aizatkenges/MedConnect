@@ -3,13 +3,14 @@ from typing import Any
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 from rest_framework.request import Request
 from rest_framework.views import APIView
+from django.utils.translation import gettext_lazy as _
 
 from .models import Medication, MedicationCategory, Prescription
 
 class PrescriptionPermission(BasePermission):
     """Controls access to prescription objects"""
 
-    message = "You do not have permission to access this prescription"
+    message = _("You do not have permission to access this prescription")
 
     def has_permission(
             self,
@@ -54,7 +55,7 @@ class PrescriptionPermission(BasePermission):
 class MedicationPermission(BasePermission):
     """Controls access to medication objects"""
 
-    message = "You do not have permission to access this medication"
+    message = _("You do not have permission to access this medication")
 
     def has_permission(
         self, 
@@ -99,7 +100,7 @@ class MedicationPermission(BasePermission):
 class MedicationCategoryPermission(BasePermission):
     """Allows everyone authenticated to read categories"""
 
-    message = "Only an admin can manage medication categories"
+    message = _("Only an admin can manage medication categories")
 
     def has_permission(
         self, 
