@@ -2,7 +2,12 @@ from pathlib import Path
 from settings.conf import SECRET_KEY
 
 from celery.schedules import crontab
-from .celery import REDIS_URL
+from decouple import config
+REDIS_URL = config(
+    "REDIS_URL",
+    default="redis://127.0.0.1:6379/0",
+)
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -41,7 +46,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'MedConnect.urls'
+ROOT_URLCONF = 'settings.urls'
 
 TEMPLATES = [
     {
@@ -58,7 +63,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'MedConnect.wsgi.application'
+WSGI_APPLICATION = 'settings.wsgi.application'
 
 
 
@@ -125,3 +130,5 @@ CACHES = {
         },
     }
 }
+CELERY_BROKER_URL = REDIS_URL
+CELERY_RESULT_BACKEND = REDIS_URL

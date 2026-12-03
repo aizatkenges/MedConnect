@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 MEDICATION_CATEGORY_NAME_MAX_LENGTH = 50
 MEDICATION_NAME_MAX_LENGTH = 50
@@ -7,31 +8,52 @@ MEDICATION_FREQUENCY_MAX_LENGTH = 50
 
 class Prescription(models.Model):
     # Each appointment can have at most one prescription.
-    appointment = models.OneToOneField("appointments.Appointment", on_delete=models.CASCADE, related_name="prescription")
-    diagnosis = models.TextField()
-    notes = models.TextField(blank=True) # The doctor can leave this empty.
-    created_at = models.DateTimeField(auto_now_add=True)
+    appointment = models.OneToOneField(
+        "appointments.Appointment", 
+        on_delete=models.CASCADE, 
+        related_name="prescription",
+        verbose_name=_("Appointment"),
+    )
+    diagnosis = models.TextField(
+        verbose_name=_("Diagnosis"),
+    )
+    notes = models.TextField(
+        blank=True,    # The doctor can leave this empty.
+        verbose_name=_("Notes"),
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name=_("Created_at"),
+    )
+
     class Meta:
         ordering = ["-created_at"]
-        verbose_name = "prescription"
-        verbose_name_plural = "prescriptions"
+        verbose_name = _("Prescription")
+        verbose_name_plural = _("Prescriptions")
 
     def __str__(self) -> str:
-        return f"Prescription {self.pk}"
+        return f"{_('Prescription')} #{self.pk}"
 
 class MedicationCategory(models.Model):
     # A category can be shared by many medications.
     name = models.CharField(
         max_length=MEDICATION_CATEGORY_NAME_MAX_LENGTH,
         unique=True,
+        verbose_name=_("Name"),
     )
-    description = models.TextField(blank=True)
-    is_active = models.BooleanField(default=True)
+    description = models.TextField(
+        blank=True,
+        verbose_name=_("Description"),
+    )
+    is_active = models.BooleanField(
+        default=True,
+        verbose_name=_("Is active"),
+    )
 
     class Meta:
         ordering = ["name"]
-        verbose_name = "medication category"
-        verbose_name_plural = "medication categories"
+        verbose_name = _("Medication category")
+        verbose_name_plural = _("Medication categories")
 
     def __str__(self) -> str:
         return self.name
@@ -42,6 +64,7 @@ class Medication(models.Model):
         Prescription,
         on_delete=models.CASCADE,
         related_name="medications",
+        verbose_name=_("Prescription"),
     )
     # A medication can have a category, but it is not required.
     category = models.ForeignKey(
@@ -50,17 +73,32 @@ class Medication(models.Model):
         null=True,
         blank=True,
         related_name="medications",
+        verbose_name=_("Category"),
     )
-    name = models.CharField(max_length=MEDICATION_NAME_MAX_LENGTH)
-    dosage = models.CharField(max_length=MEDICATION_DOSAGE_MAX_LENGTH)
-    frequency = models.CharField(max_length=MEDICATION_FREQUENCY_MAX_LENGTH)
-    duration_days = models.PositiveIntegerField()
-    instructions = models.TextField(blank=True) # Optional extra directions.
+    name = models.CharField(
+        max_length=MEDICATION_NAME_MAX_LENGTH,
+        verbose_name=_("Name"),
+    )
+    dosage = models.CharField(
+        max_length=MEDICATION_DOSAGE_MAX_LENGTH,
+        verbose_name=_("Dosage"),
+    )
+    frequency = models.CharField(
+        max_length=MEDICATION_FREQUENCY_MAX_LENGTH,
+        verbose_name=_("Frequency"),
+    )
+    duration_days = models.PositiveIntegerField(
+        verbose_name=_("Duration in days"),
+    )
+    instructions = models.TextField(
+        blank=True, # Optional extra directions.
+        verbose_name=_("Instunctions"),
+    )
 
     class Meta:
         ordering = ["name"]
-        verbose_name = "medication"
-        verbose_name_plural = "medications"
+        verbose_name = _("Medication")
+        verbose_name_plural = _("Medications")
 
     def __str__(self) -> str:
         return self.name

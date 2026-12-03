@@ -21,7 +21,7 @@ from .permissions import (
 
 from .caches import ActiveMedicationCategoriesCacheAccessor
 
-from tasks import (
+from .tasks import (
     send_medication_added_email,
     send_prescription_created_email,
 )

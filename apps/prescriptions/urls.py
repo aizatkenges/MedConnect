@@ -7,7 +7,7 @@ from .views import(
     PrescriptionViewSet
 )
 
-router = DefaultRouter(trailing_slah=False)
+router = DefaultRouter(trailing_slash=False)
 
 router.register(
     prefix="prescriptions",
@@ -29,5 +29,5 @@ router.register(
 
 
 urlpatterns = [
-    path["v1/", include(router.urls)],
+    path("v1/", include(router.urls)),
 ]
