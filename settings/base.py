@@ -106,6 +106,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.users.tasks.anonymize_deleted_users",
         "schedule": crontab(hour=3, minute=0),
     },
+    "send-appointment-reminders": {
+        "task": "apps.appointments.tasks.send_appointment_reminders",
+        "schedule": crontab(hour=8, minute=0),
+    },
 }
 
 USE_I18N = True

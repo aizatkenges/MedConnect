@@ -7,3 +7,4 @@ celery
 redis
 django-redis
 djangorestframework-simplejwt
+packaging==26.4
