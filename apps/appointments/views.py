@@ -1,6 +1,6 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import OrderingFilter, SearchFilter
-from rest_framework.permissions import IsAuthenticated
+
 from rest_framework.serializers import BaseSerializer
 from rest_framework.viewsets import ModelViewSet
 
@@ -8,6 +8,7 @@ from rest_framework.viewsets import ModelViewSet
 from django.db.models import QuerySet
 
 from .models import Appointment
+from .permissions import AppointmentPermission
 from .serializers import AppointmentCreateSerializer, AppointmentSerializer
 
 class AppointmentViewSet(ModelViewSet):
@@ -19,7 +20,7 @@ class AppointmentViewSet(ModelViewSet):
         "doctor__specialization",
     )
 
-    permission_classes = (IsAuthenticated,)  # replaced in Task 3
+    permission_classes = (AppointmentPermission,)
     filter_backends = (DjangoFilterBackend, SearchFilter, OrderingFilter)
     filterset_fields = ("status", "doctor", "date")
     search_fields = ("reason", "doctor__user__last_name")
