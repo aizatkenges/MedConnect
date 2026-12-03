@@ -5,4 +5,5 @@ ruff
 python-decouple
 celery
 redis
-django-redis
+django-redis
+djangorestframework-simplejwt

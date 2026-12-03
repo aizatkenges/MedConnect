@@ -10,12 +10,9 @@ REDIS_URL = conf.REDIS_URL
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
 ALLOWED_HOSTS = []
-
-# Application definition
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -64,10 +61,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "settings.wsgi.application"
 
-
-# Password validation
-# https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
-
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": (
@@ -92,10 +85,6 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
-# Internationalization
-# https://docs.djangoproject.com/en/6.0/topics/i18n/
-
 LANGUAGE_CODE = "en"
 
 LANGUAGES = [
@@ -110,30 +99,20 @@ CELERY_TIME_ZONE = TIME_ZONE
 
 CELERY_BEAT_SCHEDULE = {
     "send-daily-medication-reminders": {
-        "task": ("apps.prescriptions.tasks.send_daily_medication_reminders"),
-        "schedule": crontab(
-            hour=9,
-            minute=0,
-        ),
+        "task": "apps.prescriptions.tasks.send_daily_medication_reminders",
+        "schedule": crontab(hour=9, minute=0),
     },
     "anonymize-deleted-users": {
         "task": "apps.users.tasks.anonymize_deleted_users",
-        "schedule": crontab(
-            hour=3,
-            minute=0,
-        ),
+        "schedule": crontab(hour=3, minute=0),
     },
 }
 
 USE_I18N = True
-
 USE_TZ = True
 
-
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.0/howto/static-files/
-
 STATIC_URL = "static/"
+
 AUTH_USER_MODEL = "users.User"
 
 CACHES = {
@@ -141,10 +120,11 @@ CACHES = {
         "BACKEND": "django_redis.cache.RedisCache",
         "LOCATION": REDIS_URL,
         "OPTIONS": {
-            "CLIENT_CLASS": ("django_redis.client.DefaultClient"),
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
         },
     }
 }
+
 CELERY_BROKER_URL = REDIS_URL
 CELERY_RESULT_BACKEND = REDIS_URL
 
@@ -155,8 +135,10 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
     ),
-    "DEFAULT_FILTER_BACKENDS": (
+    "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",
-    ),
+        "rest_framework.filters.SearchFilter",
+        "rest_framework.filters.OrderingFilter",
+    ],
     "EXCEPTION_HANDLER": "apps.users.handlers.custom_exception_handler",
 }
