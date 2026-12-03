@@ -6,7 +6,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.status import HTTP_429_TOO_MANY_REQUESTS
 
-RateLimitScope = Literal["users", "ip", "users_or_ip"]
+RateLimitScope = Literal["user", "ip", "user_or_ip"]
 RateLimitPeriod = Literal["second", "minutes"]
 
 
@@ -32,7 +32,7 @@ def rate_limit(
 ) -> Callable:
     """Limit how often an endpoint can be requested"""
 
-    if scope not in ("users", "ip", "user_or_ip"):
+    if scope not in ("user", "ip", "user_or_ip"):
         raise ValueError(
             "Scope must be user, ip, or user_or_ip."
         )
