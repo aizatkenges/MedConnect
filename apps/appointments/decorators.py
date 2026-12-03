@@ -1,5 +1,6 @@
+from collections.abc import Callable
 from functools import wraps
-from typing import Any, Callable, Literal
+from typing import Any, Literal
 
 from django.core.cache import cache
 from django.utils.translation import gettext as _
@@ -28,9 +29,11 @@ def _identifier(scope: RateLimitScope, request: Request) -> str:
 
     if scope == "ip":
         return f"ip.{ip}"
-    if user.is_authenticated:  # scope is "user" or "user_or_ip"
+    if scope == "user" and user.is_authenticated:
         return f"user.{user.pk}"
-    # anonymous clients are limited by IP
+    if scope == "user_or_ip" and user.is_authenticated:
+        return f"user.{user.pk}"
+    # anonymous clients are limited by IP for both "user" and "user_or_ip"
     return f"ip.{ip}"
 
 
@@ -47,7 +50,7 @@ def rate_limit(
     requests: allowed number of calls in one period.
     period:   "second" or "minute".
 
-    Counters live in Redis (Django cache). Put it below @action.
+    Counters live in Redis (Django cache). Use it below @action.
     """
     if scope not in ("user", "ip", "user_or_ip"):
         raise ValueError("Scope must be user, ip or user_or_ip.")

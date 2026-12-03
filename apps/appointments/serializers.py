@@ -60,6 +60,9 @@ class AppointmentCreateSerializer(ModelSerializer):
         model = Appointment
         fields = ("id", "doctor", "date", "time", "reason", "status")
         read_only_fields = ("id", "status")
+        # The slot rule is checked in validate() with a translated message,
+        # so the automatic UniqueConstraint validator is switched off.
+        validators: list = []
 
     def validate_date(self, value: date_type) -> date_type:
         """The appointment date cannot be in the past."""

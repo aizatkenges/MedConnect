@@ -9,6 +9,7 @@ router.register(
     viewset=AppointmentViewSet,
     basename="appointment",
 )
+
 urlpatterns = [
     path("v1/", include(router.urls)),
 ]

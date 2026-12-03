@@ -1,11 +1,14 @@
+from django.utils.translation import gettext as _
 from rest_framework.serializers import ModelSerializer, ValidationError
 
-from django.utils.translation import gettext as _
+from apps.appointments.models import Appointment
 
 from .models import Medication, MedicationCategory, Prescription
 
+
 class PrescriptionSerializer(ModelSerializer):
     """Converts Prescription objects to and from API data."""
+
     class Meta:
         model = Prescription
         fields = (
@@ -20,35 +23,32 @@ class PrescriptionSerializer(ModelSerializer):
             "created_at",
         )
 
-    def validate_appointment(self, appointment):
-        """Do not allow changing the appointment after creation"""
+    def validate_appointment(self, appointment: Appointment) -> Appointment:
+        """Do not allow changing the appointment after creation."""
         if (
             self.instance is not None
             and appointment != self.instance.appointment
         ):
             raise ValidationError(
-                _(
-                    "The appointment of a prescription cannot be changed."
-                )
+                _("The appointment of a prescription cannot be changed.")
             )
         request = self.context.get("request")
 
         if request is not None:
             user = request.user
 
-            if (
-                user.role == "doctor"
-                and appointment.doctor.user_id != user.id
-            ):
+            if user.role == "doctor" and appointment.doctor.user_id != user.id:
                 raise ValidationError(
                     _(
-                        "A doctor can create prescriptions only for their appointments"
+                        "A doctor can create prescriptions "
+                        "only for their appointments"
+                    )
                 )
-            )
         return appointment
 
+
 class MedicationCategorySerializer(ModelSerializer):
-    """Converts MedicationCategory objects to and from API data"""
+    """Converts MedicationCategory objects to and from API data."""
 
     class Meta:
         model = MedicationCategory
@@ -62,7 +62,7 @@ class MedicationCategorySerializer(ModelSerializer):
 
 
 class MedicationSerializer(ModelSerializer):
-    """Converts Medication objects to and from API data"""
+    """Converts Medication objects to and from API data."""
 
     class Meta:
         model = Medication
@@ -78,18 +78,16 @@ class MedicationSerializer(ModelSerializer):
         )
         read_only_fields = ("id",)
 
-    def validate_duration_days(self,  duration_days):
-        """Medication must be prescribed for at least one day"""
-
-        if duration_days < 1 :
-            raise ValidationError(
-                _("Duration must be at least one day.")
-            )
+    def validate_duration_days(self, duration_days: int) -> int:
+        """Medication must be prescribed for at least one day."""
+        if duration_days < 1:
+            raise ValidationError(_("Duration must be at least one day."))
         return duration_days
 
-    def validate_category(self, category):
-        """Do not assign an inactive category to a medication"""
-
+    def validate_category(
+        self, category: MedicationCategory | None
+    ) -> MedicationCategory | None:
+        """Do not assign an inactive category to a medication."""
         if category is None:
             return category
 
@@ -104,9 +102,10 @@ class MedicationSerializer(ModelSerializer):
             )
         return category
 
-    def validate_prescription(self, prescription):
-        """Allow a doctor to use prescriptions from their appointments"""
-
+    def validate_prescription(
+        self, prescription: Prescription
+    ) -> Prescription:
+        """Allow a doctor to use prescriptions from their appointments."""
         request = self.context.get("request")
 
         if (
@@ -121,11 +120,11 @@ class MedicationSerializer(ModelSerializer):
             user = request.user
             appointment = prescription.appointment
 
-            if (
-                user.role == "doctor"
-                and appointment.doctor.user_id!=user.id
-            ):
+            if user.role == "doctor" and appointment.doctor.user_id != user.id:
                 raise ValidationError(
-                    _("A doctor can add medications only to their prescriptions")
+                    _(
+                        "A doctor can add medications "
+                        "only to their prescriptions"
+                    )
                 )
         return prescription

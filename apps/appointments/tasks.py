@@ -36,7 +36,7 @@ def _send(user: Any, subject: str, message: str) -> None:
     )
 
 
-def _status_label(status: str) -> str:
+def status_label(status: str) -> str:
     """Translated status name (call inside translation.override)."""
     labels = {
         Appointment.Status.PENDING: _("pending"),
@@ -112,7 +112,7 @@ def send_appointment_status_email(appointment_id: int) -> bool:
             "%(details)s"
         ) % {
             "patient_name": _full_name(patient),
-            "status": _status_label(appointment.status),
+            "status": status_label(appointment.status),
             "details": _details(appointment),
         }
 

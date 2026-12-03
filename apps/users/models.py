@@ -18,18 +18,20 @@ from django.db.models import (
 from django.utils import timezone as django_timezone
 from django.utils.translation import gettext, gettext_lazy
 
+DELETED_USER_RETENTION_DAYS = 30
+ANONYMIZED_EMAIL_DOMAIN = "@anonymized.invalid"
+
 
 class ActiveManager(Manager):
     """Manager which hides the soft deleted rows."""
 
     def get_queryset(self) -> QuerySet:
-        """Returns only the rows where deleted_at is empty."""
+        """Return only the rows where deleted_at is empty."""
         return super().get_queryset().filter(deleted_at__isnull=True)
 
 
 class AbstractBaseModel(Model):
-    """
-    Abstract base model with common fields.
+    """Abstract base model with common fields.
 
     The User model inherits it, so the table has
     created_at, updated_at and deleted_at (soft delete).
@@ -65,14 +67,13 @@ class AbstractBaseModel(Model):
         self.save(update_fields=["deleted_at"])
 
     def restore(self) -> None:
-        """Returns the soft deleted object back."""
+        """Return the soft deleted object back."""
         self.deleted_at = None
         self.save(update_fields=["deleted_at"])
 
 
 class UserManager(ActiveManager, BaseUserManager):
-    """
-    Manager of the User table.
+    """Manager of the User table.
 
     ActiveManager hides the deleted users, so a deleted user
     can not log in and does not appear in the queries.
@@ -84,7 +85,7 @@ class UserManager(ActiveManager, BaseUserManager):
         password: Optional[str] = None,
         **extra_fields: Any,
     ) -> "User":
-        """Creates a user with a hashed password."""
+        """Create a user with a hashed password."""
         if not email:
             raise ValidationError(
                 message=gettext("Email is required."), code="email_empty"
@@ -104,7 +105,7 @@ class UserManager(ActiveManager, BaseUserManager):
         password: Optional[str] = None,
         **extra_fields: Any,
     ) -> "User":
-        """Creates an admin. Used by manage.py createsuperuser."""
+        """Create an admin, used by manage.py createsuperuser."""
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("role", Role.ADMIN)
@@ -120,8 +121,7 @@ class Role(TextChoices):
 
 
 class User(AbstractBaseUser, PermissionsMixin, AbstractBaseModel):
-    """
-    User of the MedConnect clinic.
+    """User of the MedConnect clinic.
 
     Business requirement: one user table for everybody, the role
     decides what the person can do in the API:
@@ -169,7 +169,10 @@ class User(AbstractBaseUser, PermissionsMixin, AbstractBaseModel):
         validators=[
             RegexValidator(
                 regex=r"^\+?\d{10,15}$",
-                message=gettext_lazy("Phone must contain 10-15 digits, + is allowed at the start."),
+                message=gettext_lazy(
+                    "Phone must contain 10-15 digits, "
+                    "+ is allowed at the start."
+                ),
             )
         ],
         verbose_name=gettext_lazy("Phone"),

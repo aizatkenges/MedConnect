@@ -5,7 +5,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from apps.appointments.models import Appointment, AppointmentStatus
+from apps.appointments.models import Appointment
 from apps.doctor.models import DoctorProfile, Specialization
 
 from apps.users.models import User
@@ -37,7 +37,7 @@ class ReviewAPITests(APITestCase):
             patient=self.patient, doctor=doctor,
             date=timezone.localdate() - timedelta(days=1),
             time=time(10, 0), reason="checkup",
-            status=AppointmentStatus.COMPLETED,
+            status=Appointment.Status.COMPLETED,
         )
         self.url = reverse("review-list")
 
@@ -69,3 +69,75 @@ class ReviewAPITests(APITestCase):
             self.url, {"appointment": self.appointment.pk, "rating": 5}
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_doctor_cannot_create_review(self):
+        doctor = User.objects.get(email="d@test.kz")
+        self.client.force_authenticate(doctor)
+
+        response = self.client.post(
+            self.url,
+            {"appointment": self.appointment.pk, "rating": 5},
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+    def test_unauthenticated_user_can_view_reviews(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+    def test_patient_cannot_update_other_review(self):
+        review = Review.objects.create(
+            appointment=self.appointment,
+            rating=4,
+        )
+        self.client.force_authenticate(self.other)
+
+        response = self.client.patch(
+            reverse("review-detail", args=[review.pk]),
+            {"rating": 2},
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+
+    def test_patient_cannot_delete_other_review(self):
+        review = Review.objects.create(
+            appointment=self.appointment,
+            rating=4,
+        )
+        self.client.force_authenticate(self.other)
+
+        response = self.client.delete(
+            reverse("review-detail", args=[review.pk]),
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+
+    def test_appointment_cannot_be_changed(self):
+        review = Review.objects.create(
+            appointment=self.appointment,
+            rating=4,
+        )
+        self.client.force_authenticate(self.patient)
+
+        response = self.client.patch(
+            reverse("review-detail", args=[review.pk]),
+            {"appointment": self.appointment.pk + 100, "rating": 3},
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )

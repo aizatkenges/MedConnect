@@ -1,0 +1,102 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: MedConnect\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
+msgid "The appointment date cannot be in the past."
+msgstr "Қабылдау күні өткен күн бола алмайды."
+
+msgid "The doctor does not work at the selected date and time."
+msgstr "Дәрігер таңдалған күн мен уақытта қабылдамайды."
+
+msgid "This time slot is already booked."
+msgstr "Бұл уақыт бұрын брондалған."
+
+#, python-format
+msgid "This action is not allowed for an appointment with status '%(status)s'."
+msgstr "Бұл әрекет күйі «%(status)s» болатын жазылым үшін мүмкін емес."
+
+msgid "Request limit exceeded. Try again later."
+msgstr "Сұраныс шегі асып кетті. Кейінірек қайталап көріңіз."
+
+msgid "pending"
+msgstr "растауды күтуде"
+
+msgid "confirmed"
+msgstr "расталды"
+
+msgid "completed"
+msgstr "аяқталды"
+
+msgid "cancelled"
+msgstr "жойылды"
+
+#, python-format
+msgid ""
+"Doctor: %(doctor)s\n"
+"Date: %(date)s\n"
+"Time: %(time)s"
+msgstr ""
+"Дәрігер: %(doctor)s\n"
+"Күні: %(date)s\n"
+"Уақыты: %(time)s"
+
+msgid "New appointment request"
+msgstr "Қабылдауға жаңа жазылу"
+
+#, python-format
+msgid ""
+"Hello %(doctor_name)s,\n"
+"\n"
+"%(patient_name)s has booked an appointment with you.\n"
+"\n"
+"Date: %(date)s\n"
+"Time: %(time)s\n"
+"Reason: %(reason)s"
+msgstr ""
+"Сәлеметсіз бе, %(doctor_name)s!\n"
+"\n"
+"%(patient_name)s сізге қабылдауға жазылды.\n"
+"\n"
+"Күні: %(date)s\n"
+"Уақыты: %(time)s\n"
+"Себебі: %(reason)s"
+
+msgid "Your appointment status has changed"
+msgstr "Жазылуыңыздың күйі өзгерді"
+
+#, python-format
+msgid ""
+"Hello %(patient_name)s,\n"
+"\n"
+"Your appointment is now %(status)s.\n"
+"\n"
+"%(details)s"
+msgstr ""
+"Сәлеметсіз бе, %(patient_name)s!\n"
+"\n"
+"Жазылуыңыздың күйі: %(status)s.\n"
+"\n"
+"%(details)s"
+
+msgid "Appointment reminder"
+msgstr "Қабылдау туралы еске салу"
+
+#, python-format
+msgid ""
+"Hello %(patient_name)s,\n"
+"\n"
+"Reminder: you have an appointment tomorrow.\n"
+"\n"
+"%(details)s"
+msgstr ""
+"Сәлеметсіз бе, %(patient_name)s!\n"
+"\n"
+"Еске саламыз: ертең сізде қабылдау бар.\n"
+"\n"
+"%(details)s"
+

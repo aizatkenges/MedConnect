@@ -8,7 +8,8 @@ from .models import Review
 
 class ReviewSerializer(serializers.ModelSerializer):
     doctor = serializers.IntegerField(
-        source="appointment.doctor_id", read_only=True
+        source="appointment.doctor_id",
+        read_only=True,
     )
 
     class Meta:
@@ -33,16 +34,24 @@ class ReviewSerializer(serializers.ModelSerializer):
                 )
             return appointment
 
+        if user.role != User.Role.PATIENT:
+            raise serializers.ValidationError(
+                "Only patients can create reviews."
+            )
+
         if appointment.patient_id != user.pk:
             raise serializers.ValidationError(
                 "You can review only your own appointment."
             )
-        if appointment.status != Appointment.status.COMPLETED:
+
+        if appointment.status != Appointment.Status.COMPLETED:
             raise serializers.ValidationError(
                 "You can review only a completed appointment."
             )
+
         if Review.objects.filter(appointment=appointment).exists():
             raise serializers.ValidationError(
                 "This appointment already has a review."
             )
+
         return appointment

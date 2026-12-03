@@ -1,0 +1,25 @@
+[tool.ruff]
+line-length = 79
+target-version = "py312"
+extend-exclude = ["venv", ".venv", "**/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "D", "ANN"]
+ignore = [
+    "D100",
+    "D104",
+    "D105",
+    "D106",
+    "D107",
+    "D203",
+    "D213",
+    "ANN401",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests.py" = ["D", "ANN"]
+"settings/env/*.py" = ["F403", "F405", "D", "ANN"]
+"manage.py" = ["D", "ANN"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "settings"]

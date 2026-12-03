@@ -1,3 +1,6 @@
+from django.db import transaction
+from django.db.models import QuerySet
+from django.utils.translation import gettext as _
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
@@ -5,10 +8,6 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer, ValidationError
 from rest_framework.viewsets import ModelViewSet
-from django.db import transaction
-
-from django.db.models import QuerySet
-from django.utils.translation import gettext as _
 
 from .decorators import rate_limit
 from .models import Appointment
@@ -19,7 +18,11 @@ from .serializers import (
     AvailableSlotsQuerySerializer,
 )
 from .services import get_available_slots
-from .tasks import notify_doctor_new_appointment, send_appointment_status_email
+from .tasks import (
+    notify_doctor_new_appointment,
+    send_appointment_status_email,
+    status_label,
+)
 
 ALLOWED_TRANSITIONS = {
     "confirm": (Appointment.Status.PENDING,),
@@ -41,13 +44,6 @@ class AppointmentViewSet(ModelViewSet):
     filterset_fields = ("status", "doctor", "date")
     search_fields = ("reason", "doctor__user__last_name")
     ordering_fields = ("date", "time", "created_at")
-
-    def perform_create(self, serializer: BaseSerializer) -> None:
-        """Save the appointment and notify the doctor in the background."""
-        appointment = serializer.save()
-        transaction.on_commit(
-            lambda: notify_doctor_new_appointment.delay(appointment.pk)
-        )
 
     def get_serializer_class(self) -> type[BaseSerializer]:
         """Write serializer for create/update, read serializer otherwise."""
@@ -73,15 +69,24 @@ class AppointmentViewSet(ModelViewSet):
         """Book an appointment (at most 10 bookings per minute per user)."""
         return super().create(request, *args, **kwargs)
 
+    def perform_create(self, serializer: BaseSerializer) -> None:
+        """Save the appointment and notify the doctor in the background."""
+        appointment = serializer.save()
+        transaction.on_commit(
+            lambda: notify_doctor_new_appointment.delay(appointment.pk)
+        )
+
     def _change_status(self, transition: str) -> Response:
         """Apply a status transition if it is allowed from the current one."""
         appointment = self.get_object()
-        
 
         if appointment.status not in ALLOWED_TRANSITIONS[transition]:
             raise ValidationError(
-                _("Cannot %(action)s an appointment with status '%(status)s'.")
-                % {"action": transition, "status": appointment.status}
+                _(
+                    "This action is not allowed for an appointment "
+                    "with status '%(status)s'."
+                )
+                % {"status": status_label(appointment.status)}
             )
 
         getattr(appointment, transition)()
