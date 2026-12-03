@@ -6,3 +6,4 @@ python-decouple
 celery
 redis
 django-redis
+djangorestframework-simplejwt
