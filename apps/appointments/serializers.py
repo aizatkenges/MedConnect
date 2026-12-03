@@ -2,14 +2,18 @@ from datetime import date as date_type
 
 from django.utils.translation import gettext as _
 from rest_framework.serializers import (
+    DateField,
     ModelSerializer,
+    PrimaryKeyRelatedField,
+    Serializer,
     SerializerMethodField,
     ValidationError,
 )
 
-from apps.doctor.models import DoctorSchedule
+from apps.doctor.models import DoctorProfile, DoctorSchedule
 
 from .models import Appointment
+
 
 class AppointmentSerializer(ModelSerializer):
     """Read serializer: returns an appointment with readable names."""
@@ -33,7 +37,6 @@ class AppointmentSerializer(ModelSerializer):
             "status",
             "created_at",
         )
-
         read_only_fields = fields
 
     def get_patient_name(self, obj: Appointment) -> str:
@@ -44,6 +47,7 @@ class AppointmentSerializer(ModelSerializer):
 
     def get_specialization(self, obj: Appointment) -> str:
         return obj.doctor.specialization.name
+
 
 class AppointmentCreateSerializer(ModelSerializer):
     """Write serializer: a patient books an appointment.
@@ -70,12 +74,10 @@ class AppointmentCreateSerializer(ModelSerializer):
 
         # 1. The doctor must work on this weekday and at this time
         weekday = day.strftime("%A").lower()
-
         schedules = [
             s for s in DoctorSchedule.objects.filter(doctor=doctor)
             if s.day_of_week.strip().lower() == weekday
         ]
-
         if not any(s.start_time <= time < s.end_time for s in schedules):
             raise ValidationError(
                 _("The doctor does not work at the selected date and time.")
@@ -97,4 +99,10 @@ class AppointmentCreateSerializer(ModelSerializer):
         return Appointment.objects.create(
             patient=request.user, **validated_data
         )
-    
+
+
+class AvailableSlotsQuerySerializer(Serializer):
+    """Validates query params of the available-slots endpoint."""
+
+    doctor = PrimaryKeyRelatedField(queryset=DoctorProfile.objects.all())
+    date = DateField()

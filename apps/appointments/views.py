@@ -1,15 +1,29 @@
 from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
-
-from rest_framework.serializers import BaseSerializer
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.serializers import BaseSerializer, ValidationError
 from rest_framework.viewsets import ModelViewSet
 
-
 from django.db.models import QuerySet
+from django.utils.translation import gettext as _
 
 from .models import Appointment
 from .permissions import AppointmentPermission
-from .serializers import AppointmentCreateSerializer, AppointmentSerializer
+from .serializers import (
+    AppointmentCreateSerializer,
+    AppointmentSerializer,
+    AvailableSlotsQuerySerializer,
+)
+from .services import get_available_slots
+
+ALLOWED_TRANSITIONS = {
+    "confirm": (Appointment.Status.PENDING,),
+    "complete": (Appointment.Status.CONFIRMED,),
+    "cancel": (Appointment.Status.PENDING, Appointment.Status.CONFIRMED),
+}
+
 
 class AppointmentViewSet(ModelViewSet):
     """Provides CRUD operations for appointments."""
@@ -19,7 +33,6 @@ class AppointmentViewSet(ModelViewSet):
         "doctor__user",
         "doctor__specialization",
     )
-
     permission_classes = (AppointmentPermission,)
     filter_backends = (DjangoFilterBackend, SearchFilter, OrderingFilter)
     filterset_fields = ("status", "doctor", "date")
@@ -41,8 +54,57 @@ class AppointmentViewSet(ModelViewSet):
             return queryset.none()
         if user.is_staff or getattr(user, "role", None) == "admin":
             return queryset
-
         if getattr(user, "role", None) == "doctor":
             return queryset.filter(doctor__user=user)
         return queryset.filter(patient=user)
-    
+
+    def _change_status(self, transition: str) -> Response:
+        """Apply a status transition if it is allowed from the current one."""
+        appointment = self.get_object()
+
+        if appointment.status not in ALLOWED_TRANSITIONS[transition]:
+            raise ValidationError(
+                _("Cannot %(action)s an appointment with status '%(status)s'.")
+                % {"action": transition, "status": appointment.status}
+            )
+
+        getattr(appointment, transition)()
+        return Response(AppointmentSerializer(appointment).data)
+
+    @action(methods=("POST",), detail=True, url_path="confirm", url_name="confirm")
+    def confirm(self, request: Request, pk: str | None = None) -> Response:
+        """Doctor confirms a pending appointment."""
+        return self._change_status("confirm")
+
+    @action(methods=("POST",), detail=True, url_path="complete", url_name="complete")
+    def complete(self, request: Request, pk: str | None = None) -> Response:
+        """Doctor marks a confirmed appointment as completed."""
+        return self._change_status("complete")
+
+    @action(methods=("POST",), detail=True, url_path="cancel", url_name="cancel")
+    def cancel(self, request: Request, pk: str | None = None) -> Response:
+        """Patient or doctor cancels an active appointment."""
+        return self._change_status("cancel")
+
+    @action(
+        methods=("GET",),
+        detail=False,
+        url_path="available-slots",
+        url_name="available-slots",
+    )
+    def available_slots(self, request: Request) -> Response:
+        """Return free slots of a doctor: ?doctor=<id>&date=YYYY-MM-DD."""
+        query = AvailableSlotsQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+
+        doctor = query.validated_data["doctor"]
+        day = query.validated_data["date"]
+        slots = get_available_slots(doctor, day)
+
+        return Response(
+            {
+                "doctor": doctor.pk,
+                "date": day,
+                "slots": [slot.strftime("%H:%M") for slot in slots],
+            }
+        )

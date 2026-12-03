@@ -7,8 +7,10 @@ from .models import Appointment
 DOCTOR_ACTIONS = ("confirm", "complete")
 SHARED_ACTIONS = ("cancel",)
 
+
 def _is_admin(user) -> bool:
     return user.is_staff or getattr(user, "role", None) == "admin"
+
 
 class AppointmentPermission(BasePermission):
     """Role-based access rules for appointments."""
@@ -17,26 +19,23 @@ class AppointmentPermission(BasePermission):
         """View-level check: who may call which action at all."""
         user = request.user
 
-
         if not user.is_authenticated:
             return False
         if _is_admin(user):
             return True
 
-        
         role = getattr(user, "role", None)
         action = getattr(view, "action", None)
 
-        if action in ("list", "retrieve"):
+        if action in ("list", "retrieve", "available_slots"):
             return role in ("patient", "doctor")
-
         if action in ("create", "update", "partial_update"):
             return role == "patient"
         if action in DOCTOR_ACTIONS:
             return role == "doctor"
         if action in SHARED_ACTIONS:
             return role in ("patient", "doctor")
-
+        # destroy and any unknown action: admin only
         return False
 
     def has_object_permission(
