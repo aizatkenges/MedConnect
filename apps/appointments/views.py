@@ -5,6 +5,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer, ValidationError
 from rest_framework.viewsets import ModelViewSet
+from django.db import transaction
 
 from django.db.models import QuerySet
 from django.utils.translation import gettext as _
@@ -18,6 +19,7 @@ from .serializers import (
     AvailableSlotsQuerySerializer,
 )
 from .services import get_available_slots
+from .tasks import notify_doctor_new_appointment, send_appointment_status_email
 
 ALLOWED_TRANSITIONS = {
     "confirm": (Appointment.Status.PENDING,),
@@ -39,6 +41,13 @@ class AppointmentViewSet(ModelViewSet):
     filterset_fields = ("status", "doctor", "date")
     search_fields = ("reason", "doctor__user__last_name")
     ordering_fields = ("date", "time", "created_at")
+
+    def perform_create(self, serializer: BaseSerializer) -> None:
+        """Save the appointment and notify the doctor in the background."""
+        appointment = serializer.save()
+        transaction.on_commit(
+            lambda: notify_doctor_new_appointment.delay(appointment.pk)
+        )
 
     def get_serializer_class(self) -> type[BaseSerializer]:
         """Write serializer for create/update, read serializer otherwise."""
@@ -67,6 +76,7 @@ class AppointmentViewSet(ModelViewSet):
     def _change_status(self, transition: str) -> Response:
         """Apply a status transition if it is allowed from the current one."""
         appointment = self.get_object()
+        
 
         if appointment.status not in ALLOWED_TRANSITIONS[transition]:
             raise ValidationError(
@@ -75,6 +85,9 @@ class AppointmentViewSet(ModelViewSet):
             )
 
         getattr(appointment, transition)()
+        transaction.on_commit(
+            lambda: send_appointment_status_email.delay(appointment.pk)
+        )
         return Response(AppointmentSerializer(appointment).data)
 
     @action(methods=("POST",), detail=True, url_path="confirm", url_name="confirm")
