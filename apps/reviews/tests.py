@@ -7,9 +7,7 @@ from rest_framework.test import APITestCase
 
 from apps.appointments.models import Appointment
 from apps.doctor.models import DoctorProfile, Specialization
-
 from apps.users.models import User
-
 
 from .models import Review
 

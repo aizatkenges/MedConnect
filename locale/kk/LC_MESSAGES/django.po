@@ -1,0 +1,74 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 01:40+0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+#: .\apps\reviews\admin.py:48
+msgid "Doctor"
+msgstr "Дәрігер"
+
+#: .\apps\reviews\admin.py:53
+msgid "Patient"
+msgstr "Пациент"
+
+#: .\apps\reviews\admin.py:58
+msgid "Delete reviews with rating 1"
+msgstr "Бағасы 1 болатын пікірлерді жою"
+
+#: .\apps\reviews\models.py:21
+msgid "Appointment"
+msgstr "Қабылдауға жазылу"
+
+#: .\apps\reviews\models.py:28
+msgid "Rating"
+msgstr "Баға"
+
+#: .\apps\reviews\models.py:32
+msgid "Comment"
+msgstr "Пікір"
+
+#: .\apps\reviews\models.py:36
+msgid "Created at"
+msgstr "Жасалған күні"
+
+#: .\apps\reviews\models.py:43
+msgid "Review"
+msgstr "Пікір"
+
+#: .\apps\reviews\models.py:44
+msgid "Reviews"
+msgstr "Пікірлер"
+
+#: .\apps\reviews\serializers.py:58
+msgid "Appointment cannot be changed."
+msgstr "Қабылдау жазбасын өзгертуге болмайды."
+
+#: .\apps\reviews\serializers.py:64
+msgid "Only patients can create reviews."
+msgstr "Пікірді тек пациенттер қалдыра алады."
+
+#: .\apps\reviews\serializers.py:69
+msgid "You can review only your own appointment."
+msgstr "Тек өз қабылдауыңызға пікір қалдыра аласыз."
+
+#: .\apps\reviews\serializers.py:74
+msgid "You can review only a completed appointment."
+msgstr "Тек аяқталған қабылдау туралы пікір қалдыра аласыз."
+
+#: .\apps\reviews\serializers.py:79
+msgid "This appointment already has a review."
+msgstr "Бұл қабылдау үшін пікір бұрыннан бар."
