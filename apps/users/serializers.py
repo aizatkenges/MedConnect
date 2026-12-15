@@ -30,13 +30,15 @@ class UserLoginSerializer(Serializer):
         """Find the user and check the password and the activity."""
         user: User | None = User.objects.filter(email=attrs["email"]).first()
 
-        if not user or not user.check_password(attrs["password"]):
+        # One message for every problem: unknown email, wrong password
+        # or deactivated account. So nobody can guess which emails exist.
+        if (
+            user is None
+            or not user.is_active
+            or not user.check_password(attrs["password"])
+        ):
             raise ValidationError(
                 {"detail": [gettext("Incorrect email or password.")]}
-            )
-        if not user.is_active:
-            raise ValidationError(
-                {"detail": [gettext("This account is deactivated.")]}
             )
 
         attrs["user"] = user
