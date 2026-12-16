@@ -15,6 +15,7 @@ from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
 from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED
 from rest_framework.viewsets import GenericViewSet
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.decorators import rate_limit
 from apps.users.models import User
@@ -26,11 +27,7 @@ from apps.users.serializers import (
     UserUpdateSerializer,
 )
 from apps.users.services import UserService
-from apps.users.tokens import (
-    ACCESS_TOKEN_HEADER,
-    REFRESH_TOKEN_HEADER,
-    UserRefreshToken,
-)
+from apps.users.tokens import ACCESS_TOKEN_HEADER, REFRESH_TOKEN_HEADER
 
 
 class UserViewSet(ListModelMixin, RetrieveModelMixin, GenericViewSet):
@@ -99,22 +96,18 @@ class UserViewSet(ListModelMixin, RetrieveModelMixin, GenericViewSet):
         serializer.is_valid(raise_exception=True)
         user: User = serializer.validated_data["user"]
 
-        refresh: UserRefreshToken = UserRefreshToken.for_user(user)
-        access: str = str(refresh.access_token)
+        refresh: RefreshToken = RefreshToken.for_user(user)
 
-        # The tokens go in the headers X-Access-Token and X-Refresh-Token
-        # and also in the body, so old clients keep working.
+        # The tokens are sent only in the headers, not in the body.
         return Response(
             data={
                 "id": user.pk,
                 "email": user.email,
                 "role": user.role,
-                "access": access,
-                "refresh": str(refresh),
             },
             status=HTTP_200_OK,
             headers={
-                ACCESS_TOKEN_HEADER: access,
+                ACCESS_TOKEN_HEADER: str(refresh.access_token),
                 REFRESH_TOKEN_HEADER: str(refresh),
             },
         )

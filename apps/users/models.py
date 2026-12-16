@@ -92,7 +92,7 @@ class UserManager(ActiveManager, BaseUserManager):
             )
 
         user: "User" = self.model(
-            email=self.normalize_email(email),
+            email=self.normalize_email(email).lower(),
             **extra_fields,
         )
         user.set_password(password)
@@ -212,6 +212,12 @@ class User(AbstractBaseUser, PermissionsMixin, AbstractBaseModel):
 
     def __str__(self) -> str:
         return self.email
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        """Save the email in lower case, so it stays unique after lower()."""
+        if self.email:
+            self.email = self.email.lower()
+        super().save(*args, **kwargs)
 
     @property
     def full_name(self) -> str:
