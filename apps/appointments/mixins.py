@@ -1,5 +1,7 @@
 """Reusable ViewSet behaviour of the appointments app."""
 
+from typing import Any
+
 from django.db import transaction
 from django.utils.translation import gettext as _
 from rest_framework.decorators import action
@@ -13,7 +15,7 @@ from .models import Appointment
 from .serializers import AppointmentSerializer
 from .tasks import send_appointment_status_email, status_label
 
-ALLOWED_TRANSITIONS: dict[str, tuple[str, ...]] = {
+ALLOWED_TRANSITIONS: dict[str, tuple[Any, ...]] = {
     "confirm": (Appointment.Status.PENDING,),
     "complete": (Appointment.Status.CONFIRMED,),
     "cancel": (Appointment.Status.PENDING, Appointment.Status.CONFIRMED),
@@ -48,19 +50,34 @@ class StatusActionMixin:
         appointment = self.get_queryset().get(pk=appointment.pk)
         return Response(AppointmentSerializer(appointment).data)
 
-    @action(methods=("POST",), detail=True, url_path="confirm", url_name="confirm")
+    @action(
+        methods=("POST",),
+        detail=True,
+        url_path="confirm",
+        url_name="confirm",
+    )
     @rate_limit(scope="user", requests=30, period="minute")
     def confirm(self, request: Request, pk: str | None = None) -> Response:
         """Doctor confirms a pending appointment."""
         return self.change_status("confirm")
 
-    @action(methods=("POST",), detail=True, url_path="complete", url_name="complete")
+    @action(
+        methods=("POST",),
+        detail=True,
+        url_path="complete",
+        url_name="complete",
+    )
     @rate_limit(scope="user", requests=30, period="minute")
     def complete(self, request: Request, pk: str | None = None) -> Response:
         """Doctor marks a confirmed appointment as completed."""
         return self.change_status("complete")
 
-    @action(methods=("POST",), detail=True, url_path="cancel", url_name="cancel")
+    @action(
+        methods=("POST",),
+        detail=True,
+        url_path="cancel",
+        url_name="cancel",
+    )
     @rate_limit(scope="user", requests=30, period="minute")
     def cancel(self, request: Request, pk: str | None = None) -> Response:
         """Patient or doctor cancels an active appointment."""

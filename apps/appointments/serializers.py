@@ -47,6 +47,7 @@ class DoctorShortSerializer(ModelSerializer):
         read_only_fields = fields
 
     def get_full_name(self, obj: DoctorProfile) -> str:
+        """Return the doctor's full name."""
         return str(obj)
 
 
@@ -61,6 +62,7 @@ class PatientShortSerializer(ModelSerializer):
         read_only_fields = fields
 
     def get_full_name(self, obj: User) -> str:
+        """Return the patient's full name."""
         return f"{obj.first_name} {obj.last_name}".strip()
 
 
@@ -111,9 +113,11 @@ class AppointmentCreateSerializer(ModelSerializer):
         validators: list = []
 
     def validate_date(self, value: date_type) -> date_type:
-        """The appointment date cannot be in the past."""
+        """Reject an appointment date in the past."""
         if value < date_type.today():
-            raise ValidationError(_("The appointment date cannot be in the past."))
+            raise ValidationError(
+                _("The appointment date cannot be in the past.")
+            )
         return value
 
     def validate(self, attrs: dict) -> dict:
@@ -143,6 +147,7 @@ class AppointmentCreateSerializer(ModelSerializer):
         return attrs
 
     def create(self, validated_data: dict) -> Appointment:
+        """Create an appointment for the current user."""
         request = self.context["request"]
         try:
             with transaction.atomic():
@@ -153,7 +158,10 @@ class AppointmentCreateSerializer(ModelSerializer):
             # two requests took the same slot at the same time
             raise ValidationError(_("This time slot is already booked."))
 
-    def update(self, instance: Appointment, validated_data: dict) -> Appointment:
+    def update(
+        self, instance: Appointment, validated_data: dict
+    ) -> Appointment:
+        """Update an appointment, a lost slot race gives a 400 error."""
         try:
             with transaction.atomic():
                 return super().update(instance, validated_data)

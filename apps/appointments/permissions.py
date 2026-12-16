@@ -1,3 +1,5 @@
+from typing import Any
+
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 from rest_framework.request import Request
 from rest_framework.views import APIView
@@ -10,7 +12,7 @@ DOCTOR_ACTIONS = ("confirm", "complete")
 SHARED_ACTIONS = ("cancel",)
 
 
-def is_admin(user) -> bool:
+def is_admin(user: Any) -> bool:
     """Return True for staff users and users with the admin role."""
     return user.is_staff or getattr(user, "role", None) == Role.ADMIN
 

@@ -22,7 +22,7 @@ def _full_name(user: Any) -> str:
 
 
 def _language(user: Any) -> str:
-    """The user's saved language or the project default."""
+    """Return the user's saved language or the project default."""
     return getattr(user, "preferred_language", None) or settings.LANGUAGE_CODE
 
 
@@ -37,7 +37,7 @@ def _send(user: Any, subject: str, message: str) -> None:
 
 
 def status_label(status: str) -> str:
-    """Translated status name (call inside translation.override)."""
+    """Return the translated status name (use inside override)."""
     labels = {
         Appointment.Status.PENDING: _("pending"),
         Appointment.Status.CONFIRMED: _("confirmed"),

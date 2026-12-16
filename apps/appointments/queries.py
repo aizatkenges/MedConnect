@@ -11,11 +11,11 @@ from django.db.models import (
     Value,
     When,
 )
-
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from .models import Appointment
+
 
 def annotate_appointments(
     queryset: QuerySet[Appointment],

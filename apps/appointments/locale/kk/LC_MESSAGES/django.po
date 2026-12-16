@@ -20,9 +20,6 @@ msgstr "Бұл уақыт бұрын брондалған."
 msgid "This action is not allowed for an appointment with status '%(status)s'."
 msgstr "Бұл әрекет күйі «%(status)s» болатын жазылым үшін мүмкін емес."
 
-msgid "Request limit exceeded. Try again later."
-msgstr "Сұраныс шегі асып кетті. Кейінірек қайталап көріңіз."
-
 msgid "pending"
 msgstr "растауды күтуде"
 
@@ -100,3 +97,98 @@ msgstr ""
 "\n"
 "%(details)s"
 
+msgid "Pending"
+msgstr "Растауды күтуде"
+
+msgid "Confirmed"
+msgstr "Расталды"
+
+msgid "Completed"
+msgstr "Аяқталды"
+
+msgid "Cancelled"
+msgstr "Жойылды"
+
+msgid "Patient"
+msgstr "Пациент"
+
+msgid "User with the patient role who booked the visit."
+msgstr "Қабылдауға жазылған пациент рөліндегі пайдаланушы."
+
+msgid "Doctor"
+msgstr "Дәрігер"
+
+msgid "Doctor who will receive the patient."
+msgstr "Пациентті қабылдайтын дәрігер."
+
+msgid "Date"
+msgstr "Күні"
+
+msgid "Day of the visit."
+msgstr "Қабылдау күні."
+
+msgid "Time"
+msgstr "Уақыты"
+
+msgid "Start time of the visit (30-minute slot)."
+msgstr "Қабылдаудың басталу уақыты (30 минуттық слот)."
+
+msgid "Reason"
+msgstr "Себебі"
+
+msgid "Why the patient wants to see the doctor."
+msgstr "Пациент дәрігерге не себепті келеді."
+
+msgid "Status"
+msgstr "Күйі"
+
+msgid "Current stage of the appointment."
+msgstr "Жазылымның ағымдағы кезеңі."
+
+msgid "Created at"
+msgstr "Құрылған уақыты"
+
+msgid "Moment when the appointment was booked."
+msgstr "Жазылым жасалған сәт."
+
+msgid "Appointment"
+msgstr "Қабылдау"
+
+msgid "Appointments"
+msgstr "Қабылдаулар"
+
+msgid "Selected user is not a patient."
+msgstr "Таңдалған пайдаланушы пациент емес."
+
+msgid "The appointment time cannot be in the past."
+msgstr "Қабылдау уақыты өткен уақыт бола алмайды."
+
+msgid "Participants"
+msgstr "Қатысушылар"
+
+msgid "Schedule"
+msgstr "Кесте"
+
+msgid "Details"
+msgstr "Мәліметтер"
+
+msgid "Mark selected as confirmed"
+msgstr "Таңдалған жазылымдарды растау"
+
+msgid "Mark selected as completed"
+msgstr "Таңдалған жазылымдарды аяқтау"
+
+msgid "Mark selected as cancelled"
+msgstr "Таңдалған жазылымдарды жою"
+
+#, python-format
+msgid "Appointments confirmed: %(count)d."
+msgstr "Расталған жазылымдар: %(count)d."
+
+#, python-format
+msgid "Appointments completed: %(count)d."
+msgstr "Аяқталған жазылымдар: %(count)d."
+
+#, python-format
+msgid "Appointments cancelled: %(count)d."
+msgstr "Жойылған жазылымдар: %(count)d."

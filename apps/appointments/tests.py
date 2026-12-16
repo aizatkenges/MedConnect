@@ -1,9 +1,10 @@
 import datetime
-from django.contrib import admin
 from unittest import mock
 
+from django.contrib import admin
 from django.core import mail
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
@@ -13,10 +14,10 @@ from rest_framework.test import APIClient
 from apps.doctor.models import DoctorProfile, DoctorSchedule, Specialization
 from apps.users.models import User
 
-from .services import get_available_slots
-from .models import Appointment
 from .admin import AppointmentAdmin
+from .models import Appointment
 from .serializers import AppointmentCreateSerializer
+from .services import get_available_slots
 from .tasks import (
     notify_doctor_new_appointment,
     send_appointment_reminders,
@@ -239,7 +240,9 @@ class AppointmentAPITests(AppointmentBaseTestCase):
         ids = [item["id"] for item in response.data["results"]]
         self.assertEqual(ids, [own.pk])
 
-        detail = self.client.get(reverse("appointment-detail", args=[other.pk]))
+        detail = self.client.get(
+            reverse("appointment-detail", args=[other.pk])
+        )
         self.assertEqual(detail.status_code, 404)
 
     def test_doctor_sees_only_own_appointments(self) -> None:
@@ -508,7 +511,7 @@ class AppointmentAPITests(AppointmentBaseTestCase):
         """Free slots of the main doctor as HH:MM strings."""
         slots = get_available_slots(self.doctor, day)
         return [slot.strftime("%H:%M") for slot in slots]
-    
+
     # --- rate limit ---------------------------------------------------
     def test_rate_limit_returns_429(self) -> None:
         self.client.force_authenticate(self.patient)
@@ -518,6 +521,71 @@ class AppointmentAPITests(AppointmentBaseTestCase):
         codes = [self.client.get(url, params).status_code for _ in range(11)]
         self.assertEqual(codes[:10], [200] * 10)
         self.assertEqual(codes[10], 429)
+
+
+class AppointmentLocalizationTests(AppointmentBaseTestCase):
+    """Model labels, admin texts and API errors in Russian and Kazakh."""
+
+    def test_model_labels_are_translated(self) -> None:
+        with translation.override("ru"):
+            self.assertEqual(
+                str(Appointment._meta.verbose_name), "Приём"
+            )
+            self.assertEqual(
+                str(Appointment._meta.get_field("doctor").verbose_name),
+                "Врач",
+            )
+            self.assertEqual(
+                str(Appointment.Status.CONFIRMED.label), "Подтверждена"
+            )
+        with translation.override("kk"):
+            self.assertEqual(
+                str(Appointment._meta.verbose_name_plural),
+                "Қабылдаулар",
+            )
+
+    def test_admin_texts_are_translated(self) -> None:
+        model_admin = AppointmentAdmin(Appointment, admin.site)
+        with translation.override("ru"):
+            self.assertEqual(str(model_admin.fieldsets[0][0]), "Участники")
+            self.assertEqual(
+                str(model_admin.mark_cancelled.short_description),
+                "Отменить выбранные записи",
+            )
+
+    def test_model_validation_error_is_translated(self) -> None:
+        appointment = Appointment(
+            patient=self.doctor_user,
+            doctor=self.doctor,
+            date=self.tomorrow,
+            time=datetime.time(10, 0),
+        )
+        with translation.override("ru"):
+            with self.assertRaises(ValidationError) as caught:
+                appointment.clean()
+            message = str(caught.exception.message_dict)
+        self.assertIn("не является пациентом", message)
+
+    def test_api_error_follows_accept_language(self) -> None:
+        self.client.force_authenticate(self.patient)
+        today = datetime.date.today()
+        now = datetime.datetime.combine(today, datetime.time(12, 0))
+        data = self.booking_data(date=today.isoformat(), time="10:00:00")
+        with mock.patch("apps.appointments.services._now", return_value=now):
+            russian = self.client.post(
+                reverse("appointment-list"),
+                data,
+                format="json",
+                HTTP_ACCEPT_LANGUAGE="ru",
+            )
+            kazakh = self.client.post(
+                reverse("appointment-list"),
+                data,
+                format="json",
+                HTTP_ACCEPT_LANGUAGE="kk",
+            )
+        self.assertIn("в прошлом", str(russian.data))
+        self.assertIn("өткен уақыт", str(kazakh.data))
 
 
 class AppointmentTaskTests(AppointmentBaseTestCase):

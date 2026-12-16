@@ -13,7 +13,7 @@ SLOTS_CACHE_TTL = 60  # seconds
 
 
 def _now() -> datetime:
-    """Current local time (a separate function, so tests can replace it)."""
+    """Return the current local time (tests can replace this function)."""
     return datetime.now()
 
 

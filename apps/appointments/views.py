@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.db import transaction
 from django.db.models import QuerySet
 from django_filters.rest_framework import DjangoFilterBackend
@@ -11,8 +13,8 @@ from rest_framework.viewsets import ModelViewSet
 from apps.users.decorators import rate_limit
 from apps.users.models import Role
 
-from .mixins import StatusActionMixin
 from .filters import AppointmentFilter
+from .mixins import StatusActionMixin
 from .models import Appointment
 from .pagination import StandardPagination
 from .permissions import AppointmentPermission, is_admin
@@ -58,7 +60,9 @@ class AppointmentViewSet(StatusActionMixin, ModelViewSet):
         return queryset.filter(patient=user)
 
     @rate_limit(scope="user", requests=10, period="minute")
-    def create(self, request: Request, *args, **kwargs) -> Response:
+    def create(
+        self, request: Request, *args: Any, **kwargs: Any
+    ) -> Response:
         """Book an appointment (at most 10 bookings per minute per user)."""
         return super().create(request, *args, **kwargs)
 

@@ -58,6 +58,6 @@ def clear_doctor_slots_cache(
     instance: DoctorSchedule,
     **kwargs: Any,
 ) -> None:
-    """A changed working schedule changes the slots of all dates."""
+    """Clear the slots of all dates when the working schedule changes."""
     invalidate_doctor_slots(instance.doctor_id)
     transaction.on_commit(lambda: invalidate_doctor_slots(instance.doctor_id))
