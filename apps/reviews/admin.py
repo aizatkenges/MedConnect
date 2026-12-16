@@ -1,12 +1,18 @@
+
+"""Admin configuration for reviews."""
+
 from django.contrib import admin
 from django.db.models import QuerySet
 from django.http import HttpRequest
+from django.utils.translation import gettext_lazy as _
 
 from .models import Review
 
 
 @admin.register(Review)
 class ReviewAdmin(admin.ModelAdmin):
+    """Configure review management in Django admin."""
+
     list_display = (
         "id",
         "appointment",
@@ -30,22 +36,29 @@ class ReviewAdmin(admin.ModelAdmin):
     actions = ["delete_low_rated"]
 
     def get_queryset(self, request: HttpRequest) -> QuerySet[Review]:
+        """Optimize the queryset for displaying reviews."""
         return (
             super()
             .get_queryset(request)
-            .select_related("appointment__patient", "appointment__doctor__user")
+            .select_related(
+                "appointment__patient",
+                "appointment__doctor__user",
+            )
         )
 
-    @admin.display(description="Doctor", ordering="appointment__doctor")
+    @admin.display(description=_("Doctor"), ordering="appointment__doctor")
     def get_doctor(self, obj: Review) -> str:
+        """Return the doctor associated with the review."""
         return str(obj.appointment.doctor)
 
-    @admin.display(description="Patient", ordering="appointment__patient")
+    @admin.display(description=_("Patient"), ordering="appointment__patient")
     def get_patient(self, obj: Review) -> str:
+        """Return the patient who wrote the review."""
         return str(obj.appointment.patient)
 
-    @admin.action(description="Delete reviews with rating 1")
+    @admin.action(description=_("Delete reviews with rating 1"))
     def delete_low_rated(
         self, request: HttpRequest, queryset: QuerySet[Review]
     ) -> None:
+        """Delete all selected reviews with the lowest rating."""
         queryset.filter(rating=1).delete()

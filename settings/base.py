@@ -94,6 +94,10 @@ LANGUAGES = [
     ("kk", "Қазақша"),
 ]
 
+LOCALE_PATHS = [
+    BASE_DIR / "locale",
+]
+
 TIME_ZONE = "UTC"
 
 CELERY_TIME_ZONE = TIME_ZONE
@@ -111,8 +115,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.appointments.tasks.send_appointment_reminders",
         "schedule": crontab(hour=8, minute=0),
     },
+    "calculate-weekly-doctor-ratings": {
+        "task": "apps.reviews.tasks.calculate_weekly_doctor_ratings",
+        "schedule": crontab(day_of_week="monday", hour=0, minute=0),
+    },
 }
-
 USE_I18N = True
 USE_TZ = True
 
@@ -137,6 +144,10 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
+    "DEFAULT_PAGINATION_CLASS": (
+        "apps.common.pagination.StandardResultsSetPagination"
+    ),
+    "PAGE_SIZE": 10,
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
     ),

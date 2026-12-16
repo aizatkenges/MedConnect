@@ -3,8 +3,9 @@ djangorestframework
 django-filter
 ruff
 python-decouple
-celery
-redis
+celery==5.6.3
+kombu==5.6.2
+redis==6.4.0
 django-redis
 djangorestframework-simplejwt
 packaging==26.4

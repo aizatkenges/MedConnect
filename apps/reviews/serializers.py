@@ -1,3 +1,7 @@
+
+"""Serializers for the reviews API."""
+
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.appointments.models import Appointment
@@ -6,13 +10,21 @@ from apps.users.models import User
 from .models import Review
 
 
-class ReviewSerializer(serializers.ModelSerializer):
+class ReviewReadSerializer(serializers.ModelSerializer):
+    """Serializer for reading review details."""
+
+    appointment = serializers.IntegerField(
+        source="appointment_id",
+        read_only=True,
+    )
     doctor = serializers.IntegerField(
         source="appointment.doctor_id",
         read_only=True,
     )
 
     class Meta:
+        """Read serializer configuration."""
+
         model = Review
         fields = [
             "id",
@@ -22,36 +34,50 @@ class ReviewSerializer(serializers.ModelSerializer):
             "comment",
             "created_at",
         ]
-        read_only_fields = ["id", "doctor", "created_at"]
+
+
+class ReviewWriteSerializer(serializers.ModelSerializer):
+    """Serializer for creating and updating reviews."""
+
+    class Meta:
+        """Write serializer configuration."""
+
+        model = Review
+        fields = [
+            "appointment",
+            "rating",
+            "comment",
+        ]
 
     def validate_appointment(self, appointment: Appointment) -> Appointment:
+        """Validate appointment ownership and review eligibility."""
         user: User = self.context["request"].user
 
         if self.instance is not None:
             if appointment != self.instance.appointment:
                 raise serializers.ValidationError(
-                    "Appointment cannot be changed."
+                    _("Appointment cannot be changed.")
                 )
             return appointment
 
         if user.role != User.Role.PATIENT:
             raise serializers.ValidationError(
-                "Only patients can create reviews."
+                _("Only patients can create reviews.")
             )
 
         if appointment.patient_id != user.pk:
             raise serializers.ValidationError(
-                "You can review only your own appointment."
+                _("You can review only your own appointment.")
             )
 
         if appointment.status != Appointment.Status.COMPLETED:
             raise serializers.ValidationError(
-                "You can review only a completed appointment."
+                _("You can review only a completed appointment.")
             )
 
         if Review.objects.filter(appointment=appointment).exists():
             raise serializers.ValidationError(
-                "This appointment already has a review."
+                _("This appointment already has a review.")
             )
 
         return appointment
