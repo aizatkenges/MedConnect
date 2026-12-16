@@ -26,7 +26,7 @@ class AppointmentAdmin(admin.ModelAdmin):
         'doctor__user__last_name',
         'reason',
     )
-    list_select_related = ('patient', 'doctor')
+    list_select_related = ('patient', 'doctor__user')
     list_editable = ('status',)
     date_hierarchy = 'date'
     ordering = ('-date', '-time')

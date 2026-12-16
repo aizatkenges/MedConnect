@@ -16,6 +16,7 @@ from .filters import AppointmentFilter
 from .models import Appointment
 from .pagination import StandardPagination
 from .permissions import AppointmentPermission, is_admin
+from .queries import annotate_appointments
 from .serializers import (
     AppointmentCreateSerializer,
     AppointmentSerializer,
@@ -28,11 +29,8 @@ from .tasks import notify_doctor_new_appointment
 class AppointmentViewSet(StatusActionMixin, ModelViewSet):
     """Provides CRUD operations and status actions for appointments."""
 
-    queryset = Appointment.objects.select_related(
-        "patient",
-        "doctor__user",
-        "doctor__specialization",
-    )
+    queryset = Appointment.objects.all()
+
     permission_classes = (AppointmentPermission,)
     filter_backends = (DjangoFilterBackend, SearchFilter, OrderingFilter)
     filterset_class = AppointmentFilter
@@ -48,7 +46,7 @@ class AppointmentViewSet(StatusActionMixin, ModelViewSet):
 
     def get_queryset(self) -> QuerySet[Appointment]:
         """Return only appointments visible to the current user."""
-        queryset = super().get_queryset()
+        queryset = annotate_appointments(super().get_queryset())
         user = self.request.user
 
         if not user.is_authenticated:

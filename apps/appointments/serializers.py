@@ -2,7 +2,9 @@ from datetime import date as date_type
 
 from django.utils.translation import gettext as _
 from rest_framework.serializers import (
+    BooleanField,
     DateField,
+    IntegerField,
     ModelSerializer,
     PrimaryKeyRelatedField,
     Serializer,
@@ -10,45 +12,87 @@ from rest_framework.serializers import (
     ValidationError,
 )
 
-from apps.doctor.models import DoctorProfile, DoctorSchedule
+from apps.doctor.models import DoctorProfile, DoctorSchedule, Specialization
+from apps.users.models import User
 
 from .models import Appointment
 
 
-class AppointmentSerializer(ModelSerializer):
-    """Read serializer: returns an appointment with readable names."""
+class SpecializationShortSerializer(ModelSerializer):
+    """Nested specialization of a doctor."""
 
-    patient_name = SerializerMethodField()
-    doctor_name = SerializerMethodField()
-    specialization = SerializerMethodField()
+    class Meta:
+        model = Specialization
+        fields = ("id", "name")
+        read_only_fields = fields
+
+
+class DoctorShortSerializer(ModelSerializer):
+    """Nested doctor: name, price and the specialization object."""
+
+    full_name = SerializerMethodField()
+    specialization = SpecializationShortSerializer(read_only=True)
+
+    class Meta:
+        model = DoctorProfile
+        fields = (
+            "id",
+            "full_name",
+            "experience_years",
+            "consultation_price",
+            "specialization",
+        )
+        read_only_fields = fields
+
+    def get_full_name(self, obj: DoctorProfile) -> str:
+        return str(obj)
+
+
+class PatientShortSerializer(ModelSerializer):
+    """Nested patient: id and full name."""
+
+    full_name = SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = ("id", "full_name")
+        read_only_fields = fields
+
+    def get_full_name(self, obj: User) -> str:
+        return f"{obj.first_name} {obj.last_name}".strip()
+
+
+class AppointmentSerializer(ModelSerializer):
+    """Read serializer: an appointment with nested and calculated fields.
+
+    The queryset must come from annotate_appointments(), it provides
+    the related objects and the annotated fields without extra queries.
+    """
+
+    patient_detail = PatientShortSerializer(source="patient", read_only=True)
+    doctor_detail = DoctorShortSerializer(source="doctor", read_only=True)
+    doctor_active_count = IntegerField(read_only=True)
+    is_upcoming = BooleanField(read_only=True)
 
     class Meta:
         model = Appointment
         fields = (
             "id",
             "patient",
-            "patient_name",
+            "patient_detail",
             "doctor",
-            "doctor_name",
-            "specialization",
+            "doctor_detail",
             "date",
             "time",
             "reason",
             "status",
+            "is_upcoming",
+            "doctor_active_count",
             "created_at",
         )
         read_only_fields = fields
 
-    def get_patient_name(self, obj: Appointment) -> str:
-        return f"{obj.patient.first_name} {obj.patient.last_name}".strip()
-
-    def get_doctor_name(self, obj: Appointment) -> str:
-        return str(obj.doctor)
-
-    def get_specialization(self, obj: Appointment) -> str:
-        return obj.doctor.specialization.name
-
-
+        
 class AppointmentCreateSerializer(ModelSerializer):
     """Write serializer: a patient books an appointment.
 

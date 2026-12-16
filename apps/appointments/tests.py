@@ -286,6 +286,47 @@ class AppointmentAPITests(AppointmentBaseTestCase):
         second = self.client.get(self.list_url, {"page_size": 2, "page": 2})
         self.assertEqual(len(second.data["results"]), 1)
 
+    # --- query optimization -------------------------------------------
+    def test_list_uses_constant_number_of_queries(self) -> None:
+        for hour in (9, 10, 11, 12, 13):
+            self.make_appointment(time=datetime.time(hour, 0))
+        self.client.force_authenticate(self.admin)
+        # 1 query for the page count + 1 query for the rows with joins
+        with self.assertNumQueries(2):
+            response = self.client.get(self.list_url)
+        self.assertEqual(len(response.data["results"]), 5)
+
+    def test_response_has_nested_and_annotated_fields(self) -> None:
+        first = self.make_appointment()
+        self.make_appointment(time=datetime.time(11, 0)).confirm()
+        past = self.make_appointment(
+            date=self.tomorrow - datetime.timedelta(days=5),
+            time=datetime.time(12, 0),
+        )
+        self.client.force_authenticate(self.admin)
+
+        results = self.client.get(self.list_url).data["results"]
+        by_id = {item["id"]: item for item in results}
+
+        item = by_id[first.pk]
+        self.assertEqual(
+            item["doctor_detail"]["specialization"]["name"], "Cardiology"
+        )
+        self.assertEqual(item["patient_detail"]["full_name"], "Dana Patient")
+        self.assertEqual(item["doctor_active_count"], 3)
+        self.assertTrue(item["is_upcoming"])
+        self.assertFalse(by_id[past.pk]["is_upcoming"])
+
+    def test_action_response_matches_new_status(self) -> None:
+        appointment = self.make_appointment()
+        self.client.force_authenticate(self.patient)
+        response = self.client.post(
+            reverse("appointment-cancel", args=[appointment.pk])
+        )
+        self.assertEqual(response.data["status"], "cancelled")
+        self.assertFalse(response.data["is_upcoming"])
+        self.assertEqual(response.data["doctor_active_count"], 0)
+
     # --- status actions -----------------------------------------------
     def test_doctor_confirms_and_completes(self) -> None:
         appointment = self.make_appointment()

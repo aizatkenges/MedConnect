@@ -44,6 +44,8 @@ class StatusActionMixin:
         transaction.on_commit(
             lambda: send_appointment_status_email.delay(appointment.pk)
         )
+        # load again, so the annotated fields match the new status
+        appointment = self.get_queryset().get(pk=appointment.pk)
         return Response(AppointmentSerializer(appointment).data)
 
     @action(methods=("POST",), detail=True, url_path="confirm", url_name="confirm")
