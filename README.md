@@ -256,7 +256,7 @@ ruff check .
 
 | Developer | Part |
 |---|---|
-| Aizat Kenges (team lead) | project setup and settings, prescriptions, doctor, Actarum |
-| Zhasmin Tursunova | users: custom user, JWT, language middleware, rate limit |
-| [Murat Yerassyl] | appointments |
-| [Abdykadyr Serzhan] | reviews |
+| Aizat Kenges (team lead) | project setup and settings, prescriptions, doctor |
+| Zhasmin Tursunova | users   |
+| Murat Yerassy| appointments |
+| Abdykadyr Serzhan | reviews |
