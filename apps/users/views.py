@@ -17,6 +17,7 @@ from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED
 from rest_framework.viewsets import GenericViewSet
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.appointments.pagination import StandardPagination
 from apps.users.decorators import rate_limit
 from apps.users.models import User
 from apps.users.permissions import IsAdminRole, IsUserOwner
@@ -40,7 +41,8 @@ class UserViewSet(ListModelMixin, RetrieveModelMixin, GenericViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
     permission_classes = (IsAuthenticated, IsUserOwner)
-    filterset_fields = ("role", "preferred_language")
+    filterset_fields = ("role", "preferred_language", "is_active")
+    pagination_class = StandardPagination
     http_method_names = (
         "get",
         "post",
@@ -113,13 +115,28 @@ class UserViewSet(ListModelMixin, RetrieveModelMixin, GenericViewSet):
         )
 
     @action(
-        methods=("GET",),
+        methods=("GET", "PATCH"),
         detail=False,
         url_path="me",
         permission_classes=(IsAuthenticated,),
     )
     def me(self, request: Request, *args: Any, **kwargs: Any) -> Response:
-        """Return the account of the current user."""
+        """GET - return the own account, PATCH - update the own profile.
+
+        PATCH uses UserUpdateSerializer, so the protected fields
+        email, role and is_staff are ignored.
+        """
+        if request.method == "PATCH":
+            serializer = UserUpdateSerializer(
+                request.user,
+                data=request.data,
+                partial=True,
+                context=self.get_serializer_context(),
+            )
+            serializer.is_valid(raise_exception=True)
+            updated: User = serializer.save()
+            return Response(UserSerializer(updated).data)
+
         return Response(UserSerializer(request.user).data)
 
     def update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
