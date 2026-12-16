@@ -1,7 +1,12 @@
 from django.utils.translation import gettext as _
-from rest_framework.serializers import ModelSerializer, ValidationError
+from rest_framework.serializers import (
+    IntegerField,
+    ModelSerializer,
+    ValidationError,
+)
 
 from apps.appointments.models import Appointment
+from apps.users.models import Role
 
 from .models import Medication, MedicationCategory, Prescription
 
@@ -37,7 +42,11 @@ class PrescriptionSerializer(ModelSerializer):
         if request is not None:
             user = request.user
 
-            if user.role == "doctor" and appointment.doctor.user_id != user.id:
+            is_other_doctor = (
+                user.role == Role.DOCTOR
+                and appointment.doctor.user_id != user.id
+            )
+            if is_other_doctor:
                 raise ValidationError(
                     _(
                         "A doctor can create prescriptions "
@@ -120,7 +129,11 @@ class MedicationSerializer(ModelSerializer):
             user = request.user
             appointment = prescription.appointment
 
-            if user.role == "doctor" and appointment.doctor.user_id != user.id:
+            is_other_doctor = (
+                user.role == Role.DOCTOR
+                and appointment.doctor.user_id != user.id
+            )
+            if is_other_doctor:
                 raise ValidationError(
                     _(
                         "A doctor can add medications "
@@ -128,3 +141,33 @@ class MedicationSerializer(ModelSerializer):
                     )
                 )
         return prescription
+
+
+class MedicationCategoryReadSerializer(ModelSerializer):
+    """Return medication category data for read requests."""
+
+    class Meta(MedicationCategorySerializer.Meta):
+        read_only_fields = MedicationCategorySerializer.Meta.fields
+
+
+class MedicationReadSerializer(ModelSerializer):
+    """Return medication data with the nested category object."""
+
+    category = MedicationCategoryReadSerializer(read_only=True)
+
+    class Meta(MedicationSerializer.Meta):
+        read_only_fields = MedicationSerializer.Meta.fields
+
+
+class PrescriptionReadSerializer(ModelSerializer):
+    """Return prescription with its medications and medication count."""
+
+    medications = MedicationReadSerializer(many=True, read_only=True)
+    medications_count = IntegerField(read_only=True)
+
+    class Meta(PrescriptionSerializer.Meta):
+        fields = PrescriptionSerializer.Meta.fields + (
+            "medications",
+            "medications_count",
+        )
+        read_only_fields = fields

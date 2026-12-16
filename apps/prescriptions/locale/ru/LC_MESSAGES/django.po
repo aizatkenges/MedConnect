@@ -65,7 +65,7 @@ msgstr "Диагноз"
 msgid "Notes"
 msgstr "Заметки"
 
-msgid "Created_at"
+msgid "Created at"
 msgstr "Дата создания"
 
 msgid "Prescription"
@@ -101,7 +101,7 @@ msgstr "Частота приёма"
 msgid "Duration in days"
 msgstr "Длительность в днях"
 
-msgid "Instunctions"
+msgid "Instructions"
 msgstr "Инструкции"
 
 msgid "Medication"
