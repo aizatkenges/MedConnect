@@ -12,7 +12,9 @@ from apps.users.decorators import rate_limit
 from apps.users.models import Role
 
 from .mixins import StatusActionMixin
+from .filters import AppointmentFilter
 from .models import Appointment
+from .pagination import StandardPagination
 from .permissions import AppointmentPermission, is_admin
 from .serializers import (
     AppointmentCreateSerializer,
@@ -33,7 +35,8 @@ class AppointmentViewSet(StatusActionMixin, ModelViewSet):
     )
     permission_classes = (AppointmentPermission,)
     filter_backends = (DjangoFilterBackend, SearchFilter, OrderingFilter)
-    filterset_fields = ("status", "doctor", "date")
+    filterset_class = AppointmentFilter
+    pagination_class = StandardPagination
     search_fields = ("reason", "doctor__user__last_name")
     ordering_fields = ("date", "time", "created_at")
 

@@ -233,7 +233,7 @@ class AppointmentAPITests(AppointmentBaseTestCase):
         self.client.force_authenticate(self.patient)
 
         response = self.client.get(self.list_url)
-        ids = [item["id"] for item in response.data]
+        ids = [item["id"] for item in response.data["results"]]
         self.assertEqual(ids, [own.pk])
 
         detail = self.client.get(reverse("appointment-detail", args=[other.pk]))
@@ -246,7 +246,9 @@ class AppointmentAPITests(AppointmentBaseTestCase):
         )
         self.client.force_authenticate(self.doctor_user)
         response = self.client.get(self.list_url)
-        self.assertEqual([item["id"] for item in response.data], [mine.pk])
+        self.assertEqual(
+            [item["id"] for item in response.data["results"]], [mine.pk]
+        )
 
     def test_filter_by_status(self) -> None:
         self.make_appointment()
@@ -254,7 +256,35 @@ class AppointmentAPITests(AppointmentBaseTestCase):
         confirmed.confirm()
         self.client.force_authenticate(self.admin)
         response = self.client.get(self.list_url, {"status": "confirmed"})
-        self.assertEqual([i["id"] for i in response.data], [confirmed.pk])
+        self.assertEqual(
+            [i["id"] for i in response.data["results"]], [confirmed.pk]
+        )
+
+    def test_filter_by_date_range(self) -> None:
+        early = self.make_appointment()
+        late = self.make_appointment(
+            date=early.date + datetime.timedelta(days=5)
+        )
+        self.client.force_authenticate(self.admin)
+        response = self.client.get(
+            self.list_url,
+            {"date_from": late.date.isoformat()},
+        )
+        self.assertEqual(
+            [i["id"] for i in response.data["results"]], [late.pk]
+        )
+
+    def test_list_is_paginated(self) -> None:
+        for hour in (9, 10, 11):
+            self.make_appointment(time=datetime.time(hour, 0))
+        self.client.force_authenticate(self.admin)
+        response = self.client.get(self.list_url, {"page_size": 2})
+        self.assertEqual(response.data["count"], 3)
+        self.assertEqual(response.data["total_pages"], 2)
+        self.assertEqual(len(response.data["results"]), 2)
+        self.assertIsNotNone(response.data["next"])
+        second = self.client.get(self.list_url, {"page_size": 2, "page": 2})
+        self.assertEqual(len(second.data["results"]), 1)
 
     # --- status actions -----------------------------------------------
     def test_doctor_confirms_and_completes(self) -> None:
