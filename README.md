@@ -49,10 +49,13 @@ MedConnect/
 │   └── env/
 │       ├── local.py     # DEBUG, SQLite, console e-mail
 │       └── prod.py      # PostgreSQL, ALLOWED_HOSTS from .env
-├── locale/
 ├── docs/erd.png
 ├── manage.py
-└── requirements.txt
+├── requirements.txt     # -r requirements/dev.txt
+└── requirements/
+    ├── base.txt         # shared packages, pinned versions
+    ├── dev.txt          # base + ruff
+    └── prod.txt         # base + psycopg
 ```
 
 Every app keeps its own layers: `models.py`, `serializers.py`, `permissions.py`,
@@ -69,7 +72,8 @@ cd MedConnect
 python -m venv venv
 venv\Scripts\activate          # Windows
 # source venv/bin/activate     # macOS / Linux
-pip install -r requirements.txt
+pip install -r requirements.txt          # local
+# pip install -r requirements/prod.txt   # production
 ```
 
 ### 2. Create `.env` in the project root
@@ -119,9 +123,10 @@ app uses the data of the apps before it:
 | Order | Command | Creates |
 |---|---|---|
 | 1 | `seed_users` | patients, doctors, admins (`--patients`, `--doctors`, `--admins`, `--clear`) |
-| 2 | `seed_appointments` | specializations, doctor profiles, schedules, appointments |
-| 3 | `seed_prescriptions` | categories, a prescription for every completed visit, 1–3 medications each (`--clear`) |
-| 4 | `seed_reviews` | reviews for completed visits |
+| 2 | `seed_doctors` | specializations, a profile for every doctor user, working hours Mon–Fri (`--clear`) |
+| 3 | `seed_appointments` | more demo doctors and patients, appointments in every status |
+| 4 | `seed_prescriptions` | categories, a prescription for every completed visit, 1–3 medications each (`--clear`) |
+| 5 | `seed_reviews` | reviews for about 80% of completed visits (`--clear`) |
 
 Running a seed command twice does not create duplicates.
 
@@ -140,7 +145,9 @@ their own permission classes.
 
 ## API endpoints
 
-List endpoints are paginated: `?page=2&page_size=20`.
+All URLs start with `/api/v1/` and have no `/` at the end (except the user list).
+List endpoints are paginated: `?page=2&page_size=20` (max 100). The answer has
+`count`, `total_pages`, `page`, `page_size`, `next`, `previous` and `results`.
 
 ### users — `/api/v1/users`
 
@@ -153,7 +160,23 @@ List endpoints are paginated: `?page=2&page_size=20`.
 | GET | `` | admin | All users |
 | GET, PUT, PATCH, DELETE | `/<id>` | owner or admin | One user; DELETE is a soft delete |
 
-### appointments — `/appointments/v1/appointments`
+### doctor — `/api/v1`
+
+| Method | URL | Who | What it does |
+|---|---|---|---|
+| GET | `/specializations` | everyone | All specializations (cached in Redis, `?search=`) |
+| POST | `/specializations` | admin | Create a specialization (name unique, any letter case) |
+| GET, PUT, PATCH, DELETE | `/specializations/<id>` | everyone / admin | One specialization |
+| GET | `/doctors` | everyone | Doctors with nested user and specialization, `average_rating`, `completed_visits`; filters `?specialization=`, `?consultation_price__gte=`, `?experience_years__gte=`, `?search=` |
+| POST | `/doctors` | admin | Create a profile for a user with the doctor role |
+| GET, PUT, PATCH | `/doctors/<id>` | everyone / the doctor or admin | One doctor |
+| DELETE | `/doctors/<id>` | admin | Delete a profile |
+| GET | `/doctors/me` | doctor | Own profile |
+| GET | `/doctors/<id>/schedule` | everyone | Working week of one doctor, Monday first |
+| GET, POST | `/schedules` | everyone / doctor, admin | Working hours (`?doctor=`, `?day_of_week=`); no overlap, start < end |
+| GET, PUT, PATCH, DELETE | `/schedules/<id>` | everyone / owner doctor or admin | One time range; the doctor gets an e-mail on changes |
+
+### appointments — `/api/v1/appointments`
 
 | Method | URL | Who | What it does |
 |---|---|---|---|
@@ -162,13 +185,13 @@ List endpoints are paginated: `?page=2&page_size=20`.
 | GET | `/available-slots?doctor=<id>&date=<date>` | logged in | Free 30-minute slots (cached in Redis) |
 | POST | `/<id>/confirm` | doctor | pending → confirmed |
 | POST | `/<id>/complete` | doctor | confirmed → completed |
-| POST | `/<id>/cancel` | patient or doctor of the visit | Cancel and free the slot (cancels the Redis slot cache) |
+| POST | `/<id>/cancel` | patient or doctor of the visit | Cancel and free the slot |
 
-### prescriptions — `/prescriptions/v1`
+### prescriptions — `/api/v1`
 
 | Method | URL | Who | What it does |
 |---|---|---|---|
-| GET, POST | `/prescriptions` | patient, doctor, admin | Own prescriptions / doctor writes one for a completed visit |
+| GET, POST | `/prescriptions` | patient, doctor, admin | Own prescriptions / the doctor writes one for a visit |
 | GET, PUT, PATCH, DELETE | `/prescriptions/<id>` | patient, doctor of the visit, admin | One prescription with medications and `medications_count` |
 | GET | `/prescriptions/<id>/medications` | patient, doctor of the visit, admin | Medications of a prescription |
 | GET, POST | `/medications` | patient, doctor, admin | Medications (filter `?category=`) |
@@ -177,17 +200,13 @@ List endpoints are paginated: `?page=2&page_size=20`.
 | GET | `/categories/active` | logged in | Active categories (cached in Redis) |
 | GET, PUT, PATCH, DELETE | `/categories/<id>` | logged in / admin | One category |
 
-### reviews — `/reviews/`
+### reviews — `/api/v1/reviews`
 
 | Method | URL | Who | What it does |
 |---|---|---|---|
-| GET | `` | everyone | Reviews (filters `?appointment__doctor=`, `?rating__gte=`) |
+| GET | `` | everyone | Reviews with nested doctor (filters `?appointment__doctor=`, `?rating__gte=`) |
 | POST | `` | patient | Review own completed visit, one per visit (5 / min) |
-| GET, PUT, PATCH, DELETE | `/<id>/` | everyone / author or admin | One review |
-
-### doctor — `/doctors/`
-
-The API of doctors, specializations and schedules is in progress.
+| GET, PUT, PATCH, DELETE | `/<id>` | everyone / author or admin | One review |
 
 ## Redis
 
@@ -196,6 +215,7 @@ The API of doctors, specializations and schedules is in progress.
 | Rate limit decorator `@rate_limit(scope, requests, period)`, scope is `user`, `ip` or `user_or_ip` → `429 Too Many Requests` | `apps/users/decorators.py`, used in every app |
 | Preferred language of the user, read by the middleware on every request | `apps/users/caches.py`, `apps/users/middleware.py` |
 | Free slots of a doctor for a day | `apps/appointments/services.py` |
+| List of specializations | `apps/doctor/caches.py` |
 | Active medication categories | `apps/prescriptions/caches.py` |
 | One reminder per medication per day | `apps/prescriptions/tasks.py` |
 
@@ -204,9 +224,10 @@ The API of doctors, specializations and schedules is in progress.
 | App | On demand (`.delay()`) | Periodic (Celery Beat) |
 |---|---|---|
 | users | welcome e-mail, account deleted e-mail | `anonymize_deleted_users` — every day 03:00 |
+| doctor | working hours changed | `send_weekly_schedule_summaries` — Sunday 18:00 |
 | appointments | new appointment for the doctor, status change for the patient | `send_appointment_reminders` — every day 08:00 |
 | prescriptions | new prescription, new medication | `send_daily_medication_reminders` — every day 09:00 |
-| reviews | new review for the doctor | `calculate_weekly_doctor_ratings` — Monday 00:00 |
+| reviews | new review for the doctor | `calculate_weekly_doctor_ratings` (e-mail with the weekly rating) — Monday 00:00 |
 
 E-mails are sent in the preferred language of the receiver.
 
@@ -233,10 +254,9 @@ ruff check .
 
 ## Team
 
-| App | Developer |
+| Developer | Part |
 |---|---|
-| prescriptions, project setup | Aizat Kenges (team lead) |
-| users | Zhasmin Tursunova |
-| doctor | |
-| appointments | |
-| reviews | |
+| Aizat Kenges (team lead) | project setup and settings, prescriptions, doctor, Actarum |
+| Zhasmin Tursunova | users: custom user, JWT, language middleware, rate limit |
+| [Murat Yerassyl] | appointments |
+| [Abdykadyr Serzhan] | reviews |
