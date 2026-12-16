@@ -20,9 +20,6 @@ msgstr "Это время уже занято."
 msgid "This action is not allowed for an appointment with status '%(status)s'."
 msgstr "Это действие недоступно для записи со статусом «%(status)s»."
 
-msgid "Request limit exceeded. Try again later."
-msgstr "Превышен лимит запросов. Повторите попытку позже."
-
 msgid "pending"
 msgstr "ожидает подтверждения"
 
@@ -100,3 +97,98 @@ msgstr ""
 "\n"
 "%(details)s"
 
+msgid "Pending"
+msgstr "Ожидает подтверждения"
+
+msgid "Confirmed"
+msgstr "Подтверждена"
+
+msgid "Completed"
+msgstr "Завершена"
+
+msgid "Cancelled"
+msgstr "Отменена"
+
+msgid "Patient"
+msgstr "Пациент"
+
+msgid "User with the patient role who booked the visit."
+msgstr "Пользователь с ролью пациента, записавшийся на приём."
+
+msgid "Doctor"
+msgstr "Врач"
+
+msgid "Doctor who will receive the patient."
+msgstr "Врач, который примет пациента."
+
+msgid "Date"
+msgstr "Дата"
+
+msgid "Day of the visit."
+msgstr "День приёма."
+
+msgid "Time"
+msgstr "Время"
+
+msgid "Start time of the visit (30-minute slot)."
+msgstr "Время начала приёма (слот 30 минут)."
+
+msgid "Reason"
+msgstr "Причина"
+
+msgid "Why the patient wants to see the doctor."
+msgstr "Почему пациент хочет попасть к врачу."
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "Current stage of the appointment."
+msgstr "Текущий этап записи."
+
+msgid "Created at"
+msgstr "Создана"
+
+msgid "Moment when the appointment was booked."
+msgstr "Момент, когда запись была создана."
+
+msgid "Appointment"
+msgstr "Приём"
+
+msgid "Appointments"
+msgstr "Приёмы"
+
+msgid "Selected user is not a patient."
+msgstr "Выбранный пользователь не является пациентом."
+
+msgid "The appointment time cannot be in the past."
+msgstr "Время приёма не может быть в прошлом."
+
+msgid "Participants"
+msgstr "Участники"
+
+msgid "Schedule"
+msgstr "Расписание"
+
+msgid "Details"
+msgstr "Детали"
+
+msgid "Mark selected as confirmed"
+msgstr "Подтвердить выбранные записи"
+
+msgid "Mark selected as completed"
+msgstr "Завершить выбранные записи"
+
+msgid "Mark selected as cancelled"
+msgstr "Отменить выбранные записи"
+
+#, python-format
+msgid "Appointments confirmed: %(count)d."
+msgstr "Подтверждено записей: %(count)d."
+
+#, python-format
+msgid "Appointments completed: %(count)d."
+msgstr "Завершено записей: %(count)d."
+
+#, python-format
+msgid "Appointments cancelled: %(count)d."
+msgstr "Отменено записей: %(count)d."
