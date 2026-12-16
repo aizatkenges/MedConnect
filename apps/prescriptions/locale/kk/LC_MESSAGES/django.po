@@ -63,7 +63,7 @@ msgstr "Диагноз"
 msgid "Notes"
 msgstr "Ескертпелер"
 
-msgid "Created_at"
+msgid "Created at"
 msgstr "Жасалған күні"
 
 msgid "Prescription"
@@ -99,7 +99,7 @@ msgstr "Қабылдау жиілігі"
 msgid "Duration in days"
 msgstr "Ұзақтығы (күн)"
 
-msgid "Instunctions"
+msgid "Instructions"
 msgstr "Нұсқаулық"
 
 msgid "Medication"

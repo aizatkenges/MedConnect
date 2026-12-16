@@ -1,14 +1,49 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
 from celery import shared_task
 from django.conf import settings
 from django.core.cache import cache
 from django.core.mail import send_mail
+from django.db.models import Q, QuerySet
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
 from .models import Medication, Prescription
+
+REMINDER_CACHE_PREFIX = "prescriptions:daily-reminder"
+REMINDER_CACHE_TIMEOUT = 60 * 60 * 48
+
+
+def get_active_medications(today: date) -> QuerySet[Medication]:
+    """Return medications whose course is active on the given day.
+
+    A course starts on the prescription date and lasts duration_days,
+    so it is active when the prescription was written not earlier than
+    duration_days - 1 days ago. Date arithmetic with a duration from a
+    column works differently in SQLite and PostgreSQL, so one condition
+    is built for every course length that exists in the table. Both
+    queries are done by the database, not by a loop over the rows.
+    """
+    durations = (
+        Medication.objects.order_by()
+        .values_list("duration_days", flat=True)
+        .distinct()
+    )
+    active_courses = Q()
+    for days in durations:
+        first_day = today - timedelta(days=days - 1)
+        active_courses |= Q(
+            duration_days=days,
+            prescription__created_at__date__range=(first_day, today),
+        )
+
+    if not active_courses:
+        return Medication.objects.none()
+
+    return Medication.objects.filter(active_courses).select_related(
+        "prescription__appointment__patient",
+    )
 
 
 def _medication_details(medication: Medication) -> str:
@@ -139,30 +174,18 @@ def send_medication_added_email(medication_id: int) -> bool:
 def send_daily_medication_reminders() -> int:
     """Send reminders for medication courses active today."""
     today = timezone.localdate()
-    medications = Medication.objects.select_related(
-        "prescription__appointment__patient",
-    )
+    medications = get_active_medications(today)
     sent_count = 0
 
     for medication in medications:
-        prescription = medication.prescription
-        patient = prescription.appointment.patient
-
-        # Use the prescription date as the start of the course.
-        start_date = timezone.localdate(prescription.created_at)
-        end_date = start_date + timedelta(days=medication.duration_days)
-
-        # Skip courses that have not started or have already ended.
-        if not start_date <= today < end_date:
-            continue
+        patient = medication.prescription.appointment.patient
 
         # This key prevents duplicate reminders on the same day.
         cache_key = (
-            f"prescriptions:dayly-reminder:"
-            f"{medication.id}: {today.isoformat()}"
+            f"{REMINDER_CACHE_PREFIX}:{medication.id}:{today.isoformat()}"
         )
 
-        if not cache.add(cache_key, True, timeout=60 * 60 * 48):
+        if not cache.add(cache_key, True, timeout=REMINDER_CACHE_TIMEOUT):
             continue
 
         patient_name = f"{patient.first_name} {patient.last_name}".strip()

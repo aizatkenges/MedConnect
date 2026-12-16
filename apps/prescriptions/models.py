@@ -1,3 +1,4 @@
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -6,6 +7,7 @@ MEDICATION_NAME_MAX_LENGTH = 50
 MEDICATION_DOSAGE_MAX_LENGTH = 50
 MEDICATION_FREQUENCY_MAX_LENGTH = 50
 MAX_MEDICATIONS_PER_PRESCRIPTION = 10
+MIN_DURATION_DAYS = 1
 
 
 class Prescription(models.Model):
@@ -27,13 +29,19 @@ class Prescription(models.Model):
     )
     created_at = models.DateTimeField(
         auto_now_add=True,
-        verbose_name=_("Created_at"),
+        verbose_name=_("Created at"),
     )
 
     class Meta:
         ordering = ["-created_at"]
         verbose_name = _("Prescription")
         verbose_name_plural = _("Prescriptions")
+        indexes = [
+            models.Index(
+                fields=["created_at"],
+                name="prescription_created_idx",
+            ),
+        ]
 
     def __str__(self) -> str:
         return f"{_('Prescription')} #{self.pk}"
@@ -98,17 +106,24 @@ class Medication(models.Model):
         verbose_name=_("Frequency"),
     )
     duration_days = models.PositiveIntegerField(
+        validators=[MinValueValidator(MIN_DURATION_DAYS)],
         verbose_name=_("Duration in days"),
     )
     instructions = models.TextField(
         blank=True,  # Optional extra directions.
-        verbose_name=_("Instunctions"),
+        verbose_name=_("Instructions"),
     )
 
     class Meta:
         ordering = ["name"]
         verbose_name = _("Medication")
         verbose_name_plural = _("Medications")
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(duration_days__gte=MIN_DURATION_DAYS),
+                name="medication_duration_at_least_one_day",
+            ),
+        ]
 
     def __str__(self) -> str:
         return self.name

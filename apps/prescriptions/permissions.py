@@ -3,6 +3,8 @@ from rest_framework.permissions import SAFE_METHODS, BasePermission
 from rest_framework.request import Request
 from rest_framework.views import APIView
 
+from apps.users.models import Role
+
 from .models import Medication, MedicationCategory, Prescription
 
 
@@ -26,7 +28,7 @@ class PrescriptionPermission(BasePermission):
             return True
 
         # Only doctors and admins can create, update or delete
-        return user.role in ("doctor", "admin")
+        return user.role in (Role.DOCTOR, Role.ADMIN)
 
     def has_object_permission(
         self,
@@ -37,7 +39,7 @@ class PrescriptionPermission(BasePermission):
         """Check the access to one object."""
         user = request.user
 
-        if user.role == "admin":
+        if user.role == Role.ADMIN:
             return True
 
         appointment = obj.appointment
@@ -71,7 +73,7 @@ class MedicationPermission(BasePermission):
         if request.method in SAFE_METHODS:
             return True
 
-        return user.role in ("doctor", "admin")
+        return user.role in (Role.DOCTOR, Role.ADMIN)
 
     def has_object_permission(
         self,
@@ -82,7 +84,7 @@ class MedicationPermission(BasePermission):
         """Check the access to one object."""
         user = request.user
 
-        if user.role == "admin":
+        if user.role == Role.ADMIN:
             return True
 
         appointment = obj.prescription.appointment
@@ -115,7 +117,7 @@ class MedicationCategoryPermission(BasePermission):
         if request.method in SAFE_METHODS:
             return True
 
-        return user.role == "admin"
+        return user.role == Role.ADMIN
 
     def has_object_permission(
         self, request: Request, view: APIView, obj: MedicationCategory
@@ -124,4 +126,4 @@ class MedicationCategoryPermission(BasePermission):
         if request.method in SAFE_METHODS:
             return True
 
-        return request.user.role == "admin"
+        return request.user.role == Role.ADMIN

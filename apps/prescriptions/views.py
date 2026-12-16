@@ -1,11 +1,14 @@
-from django.db.models import QuerySet
+from django.db.models import Count, Prefetch, QuerySet
 from rest_framework.decorators import action
 from rest_framework.request import Request as DRFRequest
 from rest_framework.response import Response as DRFResponse
 from rest_framework.viewsets import ModelViewSet
 
+from apps.common.pagination import StandardResultsSetPagination
+
 from .caches import ActiveMedicationCategoriesCacheAccessor
 from .decorators import rate_limit
+from .mixins import READ_ACTIONS, ReadWriteSerializerMixin, RoleQuerysetMixin
 from .models import Medication, MedicationCategory, Prescription
 from .permissions import (
     MedicationCategoryPermission,
@@ -13,8 +16,11 @@ from .permissions import (
     PrescriptionPermission,
 )
 from .serializers import (
+    MedicationCategoryReadSerializer,
     MedicationCategorySerializer,
+    MedicationReadSerializer,
     MedicationSerializer,
+    PrescriptionReadSerializer,
     PrescriptionSerializer,
 )
 from .services import (
@@ -24,12 +30,24 @@ from .services import (
 )
 
 
-class PrescriptionViewSet(ModelViewSet):
+class PrescriptionViewSet(
+    RoleQuerysetMixin,
+    ReadWriteSerializerMixin,
+    ModelViewSet,
+):
     """Provides CRUD operations for prescriptions."""
 
-    queryset = Prescription.objects.all()
+    queryset = Prescription.objects.select_related(
+        "appointment__doctor",
+    ).order_by("-created_at", "pk")
+
     serializer_class = PrescriptionSerializer
+    read_serializer_class = PrescriptionReadSerializer
     permission_classes = (PrescriptionPermission,)
+    filterset_fields = ("appointment",)
+    pagination_class = StandardResultsSetPagination
+    doctor_lookup = "appointment__doctor__user_id"
+    patient_lookup = "appointment__patient_id"
 
     @action(
         methods=("GET",),
@@ -49,8 +67,8 @@ class PrescriptionViewSet(ModelViewSet):
     ) -> DRFResponse:
         """Return all medications belonging to one prescription."""
         prescription = self.get_object()
-        medications = prescription.medications.all()
-        serializer = MedicationSerializer(
+        medications = prescription.medications.select_related("category")
+        serializer = MedicationReadSerializer(
             medications,
             many=True,
         )
@@ -58,39 +76,34 @@ class PrescriptionViewSet(ModelViewSet):
         return DRFResponse(data=serializer.data)
 
     def get_queryset(self) -> QuerySet[Prescription]:
-        """Return prescriptions visible to the current user."""
+        """Add the medications and their count for read requests."""
         queryset = super().get_queryset()
-        user = self.request.user
 
-        if not user.is_authenticated:
-            return queryset.none()
-
-        if user.role == "admin":
-            return queryset
-
-        if user.role == "doctor":
-            return queryset.filter(
-                appointment__doctor__user__id=user.id,
+        if self.action in READ_ACTIONS:
+            queryset = queryset.annotate(
+                medications_count=Count("medications"),
+            ).prefetch_related(
+                Prefetch(
+                    "medications",
+                    queryset=Medication.objects.select_related("category"),
+                ),
             )
-
-        if user.role == "patient":
-            return queryset.filter(
-                appointment__patient_id=user.id,
-            )
-
-        return queryset.none()
+        return queryset
 
     def perform_create(self, serializer: PrescriptionSerializer) -> None:
         """Create a prescription through the business layer."""
         PrescriptionService.create(serializer)
 
 
-class MedicationCategoryViewSet(ModelViewSet):
+class MedicationCategoryViewSet(ReadWriteSerializerMixin, ModelViewSet):
     """Provides CRUD operations for medication categories."""
 
     queryset = MedicationCategory.objects.all()
     serializer_class = MedicationCategorySerializer
+    read_serializer_class = MedicationCategoryReadSerializer
     permission_classes = (MedicationCategoryPermission,)
+    filterset_fields = ("is_active",)
+    pagination_class = StandardResultsSetPagination
 
     @action(
         methods=("GET",),
@@ -125,35 +138,25 @@ class MedicationCategoryViewSet(ModelViewSet):
         MedicationCategoryService.delete(instance)
 
 
-class MedicationViewSet(ModelViewSet):
+class MedicationViewSet(
+    RoleQuerysetMixin,
+    ReadWriteSerializerMixin,
+    ModelViewSet,
+):
     """Provides CRUD operations for medications."""
 
-    queryset = Medication.objects.all()
+    queryset = Medication.objects.select_related(
+        "prescription__appointment__doctor",
+        "category",
+    ).order_by("name", "pk")
+
     serializer_class = MedicationSerializer
+    read_serializer_class = MedicationReadSerializer
     permission_classes = (MedicationPermission,)
-
-    def get_queryset(self) -> QuerySet[Medication]:
-        """Return medications visible to the current user."""
-        queryset = super().get_queryset()
-        user = self.request.user
-
-        if not user.is_authenticated:
-            return queryset.none()
-
-        if user.role == "admin":
-            return queryset
-
-        if user.role == "doctor":
-            return queryset.filter(
-                prescription__appointment__doctor__user__id=user.id,
-            )
-
-        if user.role == "patient":
-            return queryset.filter(
-                prescription__appointment__patient_id=user.id,
-            )
-
-        return queryset.none()
+    filterset_fields = ("category",)
+    pagination_class = StandardResultsSetPagination
+    doctor_lookup = "prescription__appointment__doctor__user_id"
+    patient_lookup = "prescription__appointment__patient_id"
 
     def perform_create(self, serializer: MedicationSerializer) -> None:
         """Create a medication through the business layer."""
