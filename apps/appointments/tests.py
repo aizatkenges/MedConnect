@@ -163,7 +163,7 @@ class AppointmentAPITests(AppointmentBaseTestCase):
         self.notify_doctor = patcher.start()
         self.addCleanup(patcher.stop)
         patcher = mock.patch(
-            "apps.appointments.views.send_appointment_status_email"
+            "apps.appointments.mixins.send_appointment_status_email"
         )
         self.status_email = patcher.start()
         self.addCleanup(patcher.stop)
