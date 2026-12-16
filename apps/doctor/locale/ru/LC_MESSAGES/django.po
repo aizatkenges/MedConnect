@@ -1,0 +1,228 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: MedConnect\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 15:28+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+#: admin.py:32 apps.py:9
+msgid "Doctors"
+msgstr "Врачи"
+
+#: admin.py:78 models.py:154
+msgid "Doctor"
+msgstr "Врач"
+
+#: admin.py:80
+msgid "Professional information"
+msgstr "Профессиональные данные"
+
+#: admin.py:92
+msgid "Send working hours to selected doctors"
+msgstr "Отправить график выбранным врачам"
+
+#: admin.py:101
+#, python-format
+msgid "%(count)d e-mail queued."
+msgid_plural "%(count)d e-mails queued."
+msgstr[0] "%(count)d письмо поставлено в очередь."
+msgstr[1] "%(count)d письма поставлены в очередь."
+msgstr[2] "%(count)d писем поставлено в очередь."
+msgstr[3] "%(count)d письма поставлено в очередь."
+
+#: models.py:26
+msgid "Monday"
+msgstr "Понедельник"
+
+#: models.py:27
+msgid "Tuesday"
+msgstr "Вторник"
+
+#: models.py:28
+msgid "Wednesday"
+msgstr "Среда"
+
+#: models.py:29
+msgid "Thursday"
+msgstr "Четверг"
+
+#: models.py:30
+msgid "Friday"
+msgstr "Пятница"
+
+#: models.py:31
+msgid "Saturday"
+msgstr "Суббота"
+
+#: models.py:32
+msgid "Sunday"
+msgstr "Воскресенье"
+
+#: models.py:52
+msgid "Name"
+msgstr "Название"
+
+#: models.py:53
+msgid "Unique name of the medical field."
+msgstr "Уникальное название области медицины."
+
+#: models.py:57
+msgid "Description"
+msgstr "Описание"
+
+#: models.py:64 models.py:90
+msgid "Specialization"
+msgstr "Специализация"
+
+#: models.py:65
+msgid "Specializations"
+msgstr "Специализации"
+
+#: models.py:83
+msgid "User"
+msgstr "Пользователь"
+
+#: models.py:84
+msgid "Account of the doctor, the role must be doctor."
+msgstr "Аккаунт врача, роль должна быть «врач»."
+
+#: models.py:95
+msgid "License number"
+msgstr "Номер лицензии"
+
+#: models.py:99
+msgid "Experience in years"
+msgstr "Стаж (лет)"
+
+#: models.py:103
+msgid "Biography"
+msgstr "Биография"
+
+#: models.py:109
+msgid "Consultation price"
+msgstr "Стоимость приёма"
+
+#: models.py:110
+msgid "Price of one 30-minute visit in tenge."
+msgstr "Стоимость одного 30-минутного приёма в тенге."
+
+#: models.py:117
+msgid "Doctor profile"
+msgstr "Профиль врача"
+
+#: models.py:118
+msgid "Doctor profiles"
+msgstr "Профили врачей"
+
+#: models.py:139
+msgid "Selected user is not a doctor."
+msgstr "Выбранный пользователь не является врачом."
+
+#: models.py:159
+msgid "Day of the week"
+msgstr "День недели"
+
+#: models.py:161
+msgid "Start time"
+msgstr "Время начала"
+
+#: models.py:162
+msgid "End time"
+msgstr "Время окончания"
+
+#: models.py:168
+msgid "Doctor schedule"
+msgstr "График врача"
+
+#: models.py:169
+msgid "Doctor schedules"
+msgstr "Графики врачей"
+
+#: models.py:205 serializers.py:174
+msgid "End time must be later than start time."
+msgstr "Время окончания должно быть позже времени начала."
+
+#: models.py:209 serializers.py:188
+msgid "These working hours overlap another schedule."
+msgstr "Эти рабочие часы пересекаются с другим графиком."
+
+#: serializers.py:46
+msgid "A specialization with this name already exists."
+msgstr "Специализация с таким названием уже существует."
+
+#: serializers.py:94
+msgid "Selected user is not an active doctor."
+msgstr "Выбранный пользователь не является активным врачом."
+
+#: serializers.py:115
+msgid "The user of a doctor profile cannot be changed."
+msgstr "Пользователя профиля врача нельзя изменить."
+
+#: serializers.py:119
+msgid "This doctor already has a profile."
+msgstr "У этого врача уже есть профиль."
+
+#: serializers.py:163
+msgid "You can manage only your own schedule."
+msgstr "Вы можете управлять только своим графиком."
+
+#: tasks.py:33
+msgid "No working hours."
+msgstr "Нет рабочих часов."
+
+#: tasks.py:62
+msgid "Your working hours were changed"
+msgstr "Ваш рабочий график изменён"
+
+#: tasks.py:64
+#, python-format
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"Your working hours in MedConnect are now:\n"
+"%(hours)s"
+msgstr ""
+"Здравствуйте, %(name)s!\n"
+"\n"
+"Ваш рабочий график в MedConnect теперь такой:\n"
+"%(hours)s"
+
+#: tasks.py:113
+msgid "Your schedule for next week"
+msgstr "Ваш график на следующую неделю"
+
+#: tasks.py:115
+#, python-format
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"Week: %(start)s - %(end)s\n"
+"Booked visits: %(visits)s\n"
+"\n"
+"Working hours:\n"
+"%(hours)s"
+msgstr ""
+"Здравствуйте, %(name)s!\n"
+"\n"
+"Неделя: %(start)s - %(end)s\n"
+"Записано приёмов: %(visits)s\n"
+"\n"
+"Рабочие часы:\n"
+"%(hours)s"
+
+#: views.py:165
+msgid "You do not have a doctor profile."
+msgstr "У вас нет профиля врача."

@@ -17,7 +17,7 @@ from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED
 from rest_framework.viewsets import GenericViewSet
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from apps.appointments.pagination import StandardPagination
+from apps.common.pagination import StandardResultsSetPagination
 from apps.users.decorators import rate_limit
 from apps.users.models import User
 from apps.users.permissions import IsAdminRole, IsUserOwner
@@ -42,7 +42,7 @@ class UserViewSet(ListModelMixin, RetrieveModelMixin, GenericViewSet):
     serializer_class = UserSerializer
     permission_classes = (IsAuthenticated, IsUserOwner)
     filterset_fields = ("role", "preferred_language", "is_active")
-    pagination_class = StandardPagination
+    pagination_class = StandardResultsSetPagination
     http_method_names = (
         "get",
         "post",

@@ -2,9 +2,8 @@ import time as time_module
 from datetime import date, datetime, time, timedelta
 
 from django.core.cache import cache
-from django.db.models.functions import Lower, Trim
 
-from apps.doctor.models import DoctorProfile, DoctorSchedule
+from apps.doctor.models import DayOfWeek, DoctorProfile, DoctorSchedule
 
 from .models import Appointment
 
@@ -46,10 +45,10 @@ def get_schedule_slots(doctor: DoctorProfile, day: date) -> list[time]:
     The slots are cut from the schedule of the weekday in steps of
     SLOT_MINUTES. A slot must fit completely into the working hours.
     """
-    weekday = day.strftime("%A").lower()
-    schedules = DoctorSchedule.objects.annotate(
-        weekday=Lower(Trim("day_of_week"))
-    ).filter(doctor=doctor, weekday=weekday)
+    weekday = DayOfWeek.values[day.weekday()]
+    schedules = DoctorSchedule.objects.filter(
+        doctor=doctor, day_of_week=weekday
+    )
 
     step = timedelta(minutes=SLOT_MINUTES)
     slots: set[time] = set()

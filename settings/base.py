@@ -7,6 +7,7 @@ from settings import conf
 
 SECRET_KEY = conf.SECRET_KEY
 REDIS_URL = conf.REDIS_URL
+DEFAULT_FROM_EMAIL = conf.DEFAULT_FROM_EMAIL
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -94,10 +95,6 @@ LANGUAGES = [
     ("kk", "Қазақша"),
 ]
 
-LOCALE_PATHS = [
-    BASE_DIR / "locale",
-]
-
 TIME_ZONE = "UTC"
 
 CELERY_TIME_ZONE = TIME_ZONE
@@ -119,7 +116,12 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.reviews.tasks.calculate_weekly_doctor_ratings",
         "schedule": crontab(day_of_week="monday", hour=0, minute=0),
     },
+    "send-weekly-schedule-summaries": {
+        "task": "apps.doctor.tasks.send_weekly_schedule_summaries",
+        "schedule": crontab(day_of_week="sunday", hour=18, minute=0),
+    },
 }
+
 USE_I18N = True
 USE_TZ = True
 
@@ -137,8 +139,11 @@ CACHES = {
     }
 }
 
-CELERY_BROKER_URL = REDIS_URL
-CELERY_RESULT_BACKEND = REDIS_URL
+CELERY_BROKER_URL = conf.CELERY_BROKER_URL
+CELERY_RESULT_BACKEND = conf.CELERY_RESULT_BACKEND
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
@@ -147,7 +152,6 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": (
         "apps.common.pagination.StandardResultsSetPagination"
     ),
-    "PAGE_SIZE": 10,
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
     ),
@@ -159,7 +163,7 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "apps.users.handlers.custom_exception_handler",
 }
 
-#JWT tokens: the access token lives 15 minutes, the refresh token 1 day.
+# JWT tokens: the access token lives 15 minutes, the refresh token 1 day.
 ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)
 REFRESH_TOKEN_LIFETIME = timedelta(days=1)
 

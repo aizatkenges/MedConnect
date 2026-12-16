@@ -10,13 +10,13 @@ from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
 from rest_framework.viewsets import ModelViewSet
 
+from apps.common.pagination import StandardResultsSetPagination
 from apps.users.decorators import rate_limit
 from apps.users.models import Role
 
 from .filters import AppointmentFilter
 from .mixins import StatusActionMixin
 from .models import Appointment
-from .pagination import StandardPagination
 from .permissions import AppointmentPermission, is_admin
 from .queries import annotate_appointments
 from .serializers import (
@@ -36,7 +36,7 @@ class AppointmentViewSet(StatusActionMixin, ModelViewSet):
     permission_classes = (AppointmentPermission,)
     filter_backends = (DjangoFilterBackend, SearchFilter, OrderingFilter)
     filterset_class = AppointmentFilter
-    pagination_class = StandardPagination
+    pagination_class = StandardResultsSetPagination
     search_fields = ("reason", "doctor__user__last_name")
     ordering_fields = ("date", "time", "created_at")
 

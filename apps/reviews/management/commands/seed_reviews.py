@@ -1,101 +1,76 @@
+"""Fill the reviews app with demo data."""
 
-"""Seed data for testing the reviews application."""
-from datetime import timedelta
-from decimal import Decimal
+import random
 from typing import Any
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import (
+    BaseCommand,
+    CommandError,
+    CommandParser,
+)
 from django.db import transaction
-from django.utils import timezone
 
 from apps.appointments.models import Appointment
-from apps.doctor.models import DoctorProfile, Specialization
 from apps.reviews.models import Review
-from apps.users.models import User
+
+# Most visits are good, so high ratings are more likely.
+RATINGS = (5, 5, 5, 4, 4, 4, 3, 2, 1)
+COMMENTS: dict[int, tuple[str, ...]] = {
+    5: ("Excellent doctor, very attentive.", "Everything was perfect."),
+    4: ("Good visit, short waiting time.", "Helpful advice, thank you."),
+    3: ("It was fine, nothing special.", ""),
+    2: ("The doctor was in a hurry.", "Long waiting time."),
+    1: ("I did not get the help I needed.",),
+}
+REVIEW_SHARE = 0.8  # 80% of completed visits get a review
 
 
 class Command(BaseCommand):
-    """Create sample data for reviews and background tasks."""
+    """Create reviews for completed appointments."""
 
-    help = "Create sample doctor, patient, appointment and review."
+    help = (
+        "Create a review for about 80% of completed appointments without "
+        "one. Run seed_appointments first."
+    )
+
+    def add_arguments(self, parser: CommandParser) -> None:
+        """Add the --clear flag."""
+        parser.add_argument(
+            "--clear",
+            action="store_true",
+            help="Delete all reviews first.",
+        )
 
     @transaction.atomic
-    def handle(
-        self,
-        *args: Any,
-        **options: Any,
-    ) -> None:
-        """Create seed data without duplicating existing records."""
-        doctor_user, created = User.objects.get_or_create(
-            email="doctor.seed@medconnect.local",
-            defaults={
-                "first_name": "Test",
-                "last_name": "Doctor",
-                "role": User.Role.DOCTOR,
-                "preferred_language": "en",
-            },
-        )
-        if created:
-            doctor_user.set_password("TestPassword123!")
-            doctor_user.save(update_fields=["password"])
+    def handle(self, *args: Any, **options: Any) -> None:
+        """Create the reviews; running twice creates no duplicates."""
+        if options["clear"]:
+            deleted, _ = Review.objects.all().delete()
+            self.stdout.write(f"Deleted {deleted} reviews.")
 
-        patient, created = User.objects.get_or_create(
-            email="patient.seed@medconnect.local",
-            defaults={
-                "first_name": "Test",
-                "last_name": "Patient",
-                "role": User.Role.PATIENT,
-                "preferred_language": "en",
-            },
+        completed = Appointment.objects.filter(
+            status=Appointment.Status.COMPLETED
         )
-        if created:
-            patient.set_password("TestPassword123!")
-            patient.save(update_fields=["password"])
+        if not completed.exists():
+            raise CommandError(
+                "No completed appointments. Run seed_appointments first."
+            )
 
-        specialization, _ = Specialization.objects.get_or_create(
-            name="General Medicine",
-            defaults={"description": "Seed specialization"},
-        )
-
-        doctor, _ = DoctorProfile.objects.get_or_create(
-            user=doctor_user,
-            defaults={
-                "specialization": specialization,
-                "license_number": "SEED-DOCTOR-001",
-                "experience_years": 5,
-                "bio": "Seed doctor for testing.",
-                "consultation_price": Decimal("5000.00"),
-            },
-        )
-
-        appointment_date = timezone.localdate() - timedelta(days=1)
-
-        appointment, _ = Appointment.objects.get_or_create(
-            doctor=doctor,
-            date=appointment_date,
-            time="10:00",
-            defaults={
-                "patient": patient,
-                "reason": "Seed appointment for review testing",
-                "status": Appointment.Status.COMPLETED,
-            },
-        )
-
-        review, review_created = Review.objects.get_or_create(
-            appointment=appointment,
-            defaults={
-                "rating": 5,
-                "comment": "Excellent service. Seed review.",
-            },
-        )
+        without_review = completed.filter(reviews__isnull=True)
+        reviews = []
+        for appointment in without_review:
+            if random.random() > REVIEW_SHARE:
+                continue
+            rating = random.choice(RATINGS)
+            reviews.append(
+                Review(
+                    appointment=appointment,
+                    rating=rating,
+                    comment=random.choice(COMMENTS[rating]),
+                )
+            )
+        Review.objects.bulk_create(reviews)
 
         self.stdout.write(
-            self.style.SUCCESS(
-                "Seed data created successfully.\n"
-                f"Doctor: {doctor_user.email}\n"
-                f"Patient: {patient.email}\n"
-                f"Appointment ID: {appointment.pk}\n"
-                f"Review ID: {review.pk}\n"
-                f"New review created: {review_created}"
-            )
+            self.style.SUCCESS(f"Reviews: {len(reviews)} created")
         )

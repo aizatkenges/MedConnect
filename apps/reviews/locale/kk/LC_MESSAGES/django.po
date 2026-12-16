@@ -1,0 +1,126 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: MedConnect\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 15:31+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
+#: admin.py:50
+msgid "Doctor"
+msgstr "Дәрігер"
+
+#: admin.py:55
+msgid "Patient"
+msgstr "Пациент"
+
+#: admin.py:60
+msgid "Delete selected reviews with rating 1"
+msgstr "Бағасы 1 таңдалған пікірлерді жою"
+
+#: admin.py:67
+#, python-format
+msgid "%(count)d review deleted."
+msgid_plural "%(count)d reviews deleted."
+msgstr[0] "%(count)d пікір жойылды."
+msgstr[1] "%(count)d пікір жойылды."
+
+#: apps.py:12 models.py:44
+msgid "Reviews"
+msgstr "Пікірлер"
+
+#: models.py:21
+msgid "Appointment"
+msgstr "Қабылдау"
+
+#: models.py:28
+msgid "Rating"
+msgstr "Баға"
+
+#: models.py:32
+msgid "Comment"
+msgstr "Түсініктеме"
+
+#: models.py:36
+msgid "Created at"
+msgstr "Құрылған күні"
+
+#: models.py:43
+msgid "Review"
+msgstr "Пікір"
+
+#: serializers.py:89
+msgid "Appointment cannot be changed."
+msgstr "Қабылдауды өзгертуге болмайды."
+
+#: serializers.py:95
+msgid "Only patients can create reviews."
+msgstr "Пікірді тек пациенттер қалдыра алады."
+
+#: serializers.py:100
+msgid "You can review only your own appointment."
+msgstr "Тек өз қабылдауыңызға пікір қалдыра аласыз."
+
+#: serializers.py:105
+msgid "You can review only a completed appointment."
+msgstr "Тек аяқталған қабылдауға пікір қалдыра аласыз."
+
+#: serializers.py:110
+msgid "This appointment already has a review."
+msgstr "Бұл қабылдауда пікір бар."
+
+#: tasks.py:55
+msgid "Your weekly rating"
+msgstr "Апталық рейтингіңіз"
+
+#: tasks.py:57
+#, python-format
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"New reviews this week: %(count)s\n"
+"Average rating this week: %(week)s/5\n"
+"Average rating in total: %(total)s/5"
+msgstr ""
+"Сәлеметсіз бе, %(name)s!\n"
+"\n"
+"Осы аптадағы жаңа пікірлер: %(count)s\n"
+"Аптадағы орташа баға: %(week)s/5\n"
+"Жалпы орташа баға: %(total)s/5"
+
+#: tasks.py:96
+msgid "You received a new review"
+msgstr "Сізге жаңа пікір келді"
+
+#: tasks.py:98
+#, python-format
+msgid ""
+"Hello %(doctor_name)s,\n"
+"\n"
+"A patient has submitted a new review.\n"
+"\n"
+"Rating: %(rating)s/5\n"
+"Comment: %(comment)s"
+msgstr ""
+"Сәлеметсіз бе, %(doctor_name)s!\n"
+"\n"
+"Пациент жаңа пікір қалдырды.\n"
+"\n"
+"Баға: %(rating)s/5\n"
+"Түсініктеме: %(comment)s"
+
+#: tasks.py:105
+msgid "No comment"
+msgstr "Түсініктемесіз"

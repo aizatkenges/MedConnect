@@ -1,15 +1,14 @@
-from django.urls import include, path
-from rest_framework.routers import DefaultRouter
+"""URLs of the appointments app (mounted at /api/v1/)."""
+
+from rest_framework.routers import SimpleRouter
 
 from .views import AppointmentViewSet
 
-router = DefaultRouter(trailing_slash=False)
+router = SimpleRouter(trailing_slash=False)
 router.register(
     prefix="appointments",
     viewset=AppointmentViewSet,
     basename="appointment",
 )
 
-urlpatterns = [
-    path("v1/", include(router.urls)),
-]
+urlpatterns = router.urls

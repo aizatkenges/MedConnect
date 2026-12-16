@@ -1,5 +1,4 @@
-from django.urls import include, path
-from rest_framework.routers import DefaultRouter
+from rest_framework.routers import SimpleRouter
 
 from .views import (
     MedicationCategoryViewSet,
@@ -7,7 +6,7 @@ from .views import (
     PrescriptionViewSet,
 )
 
-router = DefaultRouter(trailing_slash=False)
+router = SimpleRouter(trailing_slash=False)
 
 router.register(
     prefix="prescriptions",
@@ -27,7 +26,4 @@ router.register(
     basename="medication-category",
 )
 
-
-urlpatterns = [
-    path("v1/", include(router.urls)),
-]
+urlpatterns = router.urls

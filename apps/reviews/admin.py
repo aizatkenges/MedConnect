@@ -1,12 +1,13 @@
 
 """Admin configuration for reviews."""
 
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.db.models import QuerySet
 from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 
-from .models import Review
+from .models import MIN_RATING, Review
 
 
 @admin.register(Review)
@@ -56,9 +57,15 @@ class ReviewAdmin(admin.ModelAdmin):
         """Return the patient who wrote the review."""
         return str(obj.appointment.patient)
 
-    @admin.action(description=_("Delete reviews with rating 1"))
+    @admin.action(description=_("Delete selected reviews with rating 1"))
     def delete_low_rated(
         self, request: HttpRequest, queryset: QuerySet[Review]
     ) -> None:
-        """Delete all selected reviews with the lowest rating."""
-        queryset.filter(rating=1).delete()
+        """Delete the selected reviews with the lowest rating."""
+        deleted, _counts = queryset.filter(rating=MIN_RATING).delete()
+        message = ngettext(
+            "%(count)d review deleted.",
+            "%(count)d reviews deleted.",
+            deleted,
+        ) % {"count": deleted}
+        self.message_user(request, message, messages.SUCCESS)

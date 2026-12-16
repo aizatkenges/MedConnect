@@ -11,7 +11,12 @@ from django.urls import reverse
 from django.utils import timezone, translation
 from rest_framework.test import APIClient
 
-from apps.doctor.models import DoctorProfile, DoctorSchedule, Specialization
+from apps.doctor.models import (
+    DayOfWeek,
+    DoctorProfile,
+    DoctorSchedule,
+    Specialization,
+)
 from apps.users.models import User
 
 from .admin import AppointmentAdmin
@@ -27,10 +32,7 @@ from .tasks import (
 LOCMEM_CACHE = {
     "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}
 }
-WEEKDAYS = (
-    "Monday", "Tuesday", "Wednesday", "Thursday",
-    "Friday", "Saturday", "Sunday",
-)
+WEEKDAYS = tuple(DayOfWeek.values)
 
 
 @override_settings(CACHES=LOCMEM_CACHE)

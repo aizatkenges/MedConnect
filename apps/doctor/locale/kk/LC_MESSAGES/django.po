@@ -1,0 +1,226 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: MedConnect\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 15:28+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
+#: admin.py:32 apps.py:9
+msgid "Doctors"
+msgstr "Дәрігерлер"
+
+#: admin.py:78 models.py:154
+msgid "Doctor"
+msgstr "Дәрігер"
+
+#: admin.py:80
+msgid "Professional information"
+msgstr "Кәсіби мәліметтер"
+
+#: admin.py:92
+msgid "Send working hours to selected doctors"
+msgstr "Таңдалған дәрігерлерге кестені жіберу"
+
+#: admin.py:101
+#, python-format
+msgid "%(count)d e-mail queued."
+msgid_plural "%(count)d e-mails queued."
+msgstr[0] "%(count)d хат кезекке қойылды."
+msgstr[1] "%(count)d хат кезекке қойылды."
+
+#: models.py:26
+msgid "Monday"
+msgstr "Дүйсенбі"
+
+#: models.py:27
+msgid "Tuesday"
+msgstr "Сейсенбі"
+
+#: models.py:28
+msgid "Wednesday"
+msgstr "Сәрсенбі"
+
+#: models.py:29
+msgid "Thursday"
+msgstr "Бейсенбі"
+
+#: models.py:30
+msgid "Friday"
+msgstr "Жұма"
+
+#: models.py:31
+msgid "Saturday"
+msgstr "Сенбі"
+
+#: models.py:32
+msgid "Sunday"
+msgstr "Жексенбі"
+
+#: models.py:52
+msgid "Name"
+msgstr "Атауы"
+
+#: models.py:53
+msgid "Unique name of the medical field."
+msgstr "Медицина саласының бірегей атауы."
+
+#: models.py:57
+msgid "Description"
+msgstr "Сипаттама"
+
+#: models.py:64 models.py:90
+msgid "Specialization"
+msgstr "Мамандану"
+
+#: models.py:65
+msgid "Specializations"
+msgstr "Мамандандырулар"
+
+#: models.py:83
+msgid "User"
+msgstr "Пайдаланушы"
+
+#: models.py:84
+msgid "Account of the doctor, the role must be doctor."
+msgstr "Дәрігердің аккаунты, рөлі «дәрігер» болуы керек."
+
+#: models.py:95
+msgid "License number"
+msgstr "Лицензия нөмірі"
+
+#: models.py:99
+msgid "Experience in years"
+msgstr "Тәжірибе (жыл)"
+
+#: models.py:103
+msgid "Biography"
+msgstr "Өмірбаян"
+
+#: models.py:109
+msgid "Consultation price"
+msgstr "Қабылдау құны"
+
+#: models.py:110
+msgid "Price of one 30-minute visit in tenge."
+msgstr "Бір 30 минуттық қабылдаудың теңгемен құны."
+
+#: models.py:117
+msgid "Doctor profile"
+msgstr "Дәрігер профилі"
+
+#: models.py:118
+msgid "Doctor profiles"
+msgstr "Дәрігер профильдері"
+
+#: models.py:139
+msgid "Selected user is not a doctor."
+msgstr "Таңдалған пайдаланушы дәрігер емес."
+
+#: models.py:159
+msgid "Day of the week"
+msgstr "Апта күні"
+
+#: models.py:161
+msgid "Start time"
+msgstr "Басталу уақыты"
+
+#: models.py:162
+msgid "End time"
+msgstr "Аяқталу уақыты"
+
+#: models.py:168
+msgid "Doctor schedule"
+msgstr "Дәрігер кестесі"
+
+#: models.py:169
+msgid "Doctor schedules"
+msgstr "Дәрігер кестелері"
+
+#: models.py:205 serializers.py:174
+msgid "End time must be later than start time."
+msgstr "Аяқталу уақыты басталу уақытынан кеш болуы керек."
+
+#: models.py:209 serializers.py:188
+msgid "These working hours overlap another schedule."
+msgstr "Бұл жұмыс уақыты басқа кестемен қиылысады."
+
+#: serializers.py:46
+msgid "A specialization with this name already exists."
+msgstr "Мұндай атаумен мамандану бар."
+
+#: serializers.py:94
+msgid "Selected user is not an active doctor."
+msgstr "Таңдалған пайдаланушы белсенді дәрігер емес."
+
+#: serializers.py:115
+msgid "The user of a doctor profile cannot be changed."
+msgstr "Дәрігер профилінің пайдаланушысын өзгертуге болмайды."
+
+#: serializers.py:119
+msgid "This doctor already has a profile."
+msgstr "Бұл дәрігердің профилі бар."
+
+#: serializers.py:163
+msgid "You can manage only your own schedule."
+msgstr "Сіз тек өз кестеңізді басқара аласыз."
+
+#: tasks.py:33
+msgid "No working hours."
+msgstr "Жұмыс уақыты жоқ."
+
+#: tasks.py:62
+msgid "Your working hours were changed"
+msgstr "Жұмыс кестеңіз өзгертілді"
+
+#: tasks.py:64
+#, python-format
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"Your working hours in MedConnect are now:\n"
+"%(hours)s"
+msgstr ""
+"Сәлеметсіз бе, %(name)s!\n"
+"\n"
+"MedConnect-тегі жұмыс кестеңіз енді мынадай:\n"
+"%(hours)s"
+
+#: tasks.py:113
+msgid "Your schedule for next week"
+msgstr "Келесі аптаға арналған кестеңіз"
+
+#: tasks.py:115
+#, python-format
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"Week: %(start)s - %(end)s\n"
+"Booked visits: %(visits)s\n"
+"\n"
+"Working hours:\n"
+"%(hours)s"
+msgstr ""
+"Сәлеметсіз бе, %(name)s!\n"
+"\n"
+"Апта: %(start)s - %(end)s\n"
+"Жазылған қабылдаулар: %(visits)s\n"
+"\n"
+"Жұмыс уақыты:\n"
+"%(hours)s"
+
+#: views.py:165
+msgid "You do not have a doctor profile."
+msgstr "Сізде дәрігер профилі жоқ."

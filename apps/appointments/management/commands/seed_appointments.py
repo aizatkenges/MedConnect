@@ -11,7 +11,12 @@ from django.utils import timezone
 
 from apps.appointments.models import Appointment
 from apps.appointments.services import get_schedule_slots, get_taken_times
-from apps.doctor.models import DoctorProfile, DoctorSchedule, Specialization
+from apps.doctor.models import (
+    DayOfWeek,
+    DoctorProfile,
+    DoctorSchedule,
+    Specialization,
+)
 from apps.users.models import Role, User
 
 SEED_DOMAIN = "@seed.medconnect.test"
@@ -26,12 +31,12 @@ SPECIALIZATIONS = (
     "Orthopedics",
 )
 WORKING_DAYS = (
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
+    DayOfWeek.MONDAY,
+    DayOfWeek.TUESDAY,
+    DayOfWeek.WEDNESDAY,
+    DayOfWeek.THURSDAY,
+    DayOfWeek.FRIDAY,
+    DayOfWeek.SATURDAY,
 )
 REASONS = (
     "Regular checkup",

@@ -1,45 +1,78 @@
 """Background tasks for the reviews application."""
 
+from datetime import timedelta
+from typing import Any
+
 from celery import shared_task
 from django.conf import settings
 from django.core.mail import send_mail
-from django.db.models import Avg, Count
-from django.utils import translation
+from django.db.models import Avg, Count, Q
+from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 
 from apps.doctor.models import DoctorProfile
 
 from .models import Review
 
+RATING_PERIOD_DAYS = 7
 
-@shared_task
+
+def _language(user: Any) -> str:
+    """Return the user's saved language or the project default."""
+    return getattr(user, "preferred_language", None) or settings.LANGUAGE_CODE
+
+
+@shared_task(
+    autoretry_for=(Exception,),
+    retry_backoff=True,
+    retry_kwargs={"max_retries": 3},
+)
 def calculate_weekly_doctor_ratings() -> int:
-    """Calculate average review ratings for all doctors."""
-    doctors = DoctorProfile.objects.all()
-    updated_count = 0
+    """Send every doctor with new reviews their rating for the last week.
 
+    The average and the number of reviews are counted by the database in
+    one query for all doctors, not one query per doctor.
+    Returns the number of e-mails sent.
+    """
+    week_ago = timezone.now() - timedelta(days=RATING_PERIOD_DAYS)
+    last_week = Q(appointments__reviews__created_at__gte=week_ago)
+    doctors = (
+        DoctorProfile.objects.select_related("user")
+        .annotate(
+            week_average=Avg(
+                "appointments__reviews__rating", filter=last_week
+            ),
+            week_reviews=Count("appointments__reviews", filter=last_week),
+            total_average=Avg("appointments__reviews__rating"),
+        )
+        .filter(week_reviews__gt=0, user__is_active=True)
+    )
+
+    sent = 0
     for doctor in doctors:
-        reviews = Review.objects.filter(
-            appointment__doctor=doctor,
+        user = doctor.user
+        with translation.override(_language(user)):
+            subject = _("Your weekly rating")
+            message = _(
+                "Hello %(name)s,\n\n"
+                "New reviews this week: %(count)s\n"
+                "Average rating this week: %(week)s/5\n"
+                "Average rating in total: %(total)s/5"
+            ) % {
+                "name": user.first_name,
+                "count": doctor.week_reviews,
+                "week": f"{doctor.week_average:.2f}",
+                "total": f"{doctor.total_average:.2f}",
+            }
+        send_mail(
+            subject=subject,
+            message=message,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[user.email],
+            fail_silently=False,
         )
-
-        result = reviews.aggregate(
-            average_rating=Avg("rating"),
-            reviews_count=Count("id"),
-        )
-
-        average = result["average_rating"] or 0
-        reviews_count = result["reviews_count"]
-
-        print(
-            f"Doctor ID: {doctor.pk} | "
-            f"Average rating: {average:.2f} | "
-            f"Reviews: {reviews_count}"
-        )
-
-        updated_count += 1
-
-    return updated_count
+        sent += 1
+    return sent
 
 
 @shared_task(
@@ -59,12 +92,7 @@ def send_review_notification(review_id: int) -> bool:
     doctor = review.appointment.doctor
     doctor_user = doctor.user
 
-    language = (
-        getattr(doctor_user, "preferred_language", None)
-        or settings.LANGUAGE_CODE
-    )
-
-    with translation.override(language):
+    with translation.override(_language(doctor_user)):
         subject = _("You received a new review")
         message = _(
             "Hello %(doctor_name)s,\n\n"

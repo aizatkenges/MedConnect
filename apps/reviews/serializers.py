@@ -5,20 +5,48 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.appointments.models import Appointment
+from apps.doctor.models import DoctorProfile
 from apps.users.models import User
 
 from .models import Review
 
 
+class ReviewDoctorSerializer(serializers.ModelSerializer):
+    """Short doctor data inside a review."""
+
+    full_name = serializers.CharField(source="__str__", read_only=True)
+    specialization = serializers.CharField(
+        source="specialization.name", read_only=True
+    )
+
+    class Meta:
+        """Doctor serializer configuration."""
+
+        model = DoctorProfile
+        fields = ["id", "full_name", "specialization"]
+
+
 class ReviewReadSerializer(serializers.ModelSerializer):
-    """Serializer for reading review details."""
+    """Serializer for reading review details.
+
+    The doctor is a nested object; of the patient only the first name is
+    shown, because reviews are public.
+    """
 
     appointment = serializers.IntegerField(
         source="appointment_id",
         read_only=True,
     )
-    doctor = serializers.IntegerField(
-        source="appointment.doctor_id",
+    visit_date = serializers.DateField(
+        source="appointment.date",
+        read_only=True,
+    )
+    doctor = ReviewDoctorSerializer(
+        source="appointment.doctor",
+        read_only=True,
+    )
+    patient_name = serializers.CharField(
+        source="appointment.patient.first_name",
         read_only=True,
     )
 
@@ -29,7 +57,9 @@ class ReviewReadSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "appointment",
+            "visit_date",
             "doctor",
+            "patient_name",
             "rating",
             "comment",
             "created_at",

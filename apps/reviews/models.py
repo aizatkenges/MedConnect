@@ -53,5 +53,5 @@ class Review(models.Model):
         """Return a readable review representation."""
         return (
             f"Review #{self.pk} for appointment "
-            f"{self.appointment_id}: {self.rating}/5"
+            f"{self.appointment_id}: {self.rating}/{MAX_RATING}"
         )
