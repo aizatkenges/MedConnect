@@ -1,5 +1,6 @@
 from datetime import date as date_type
 
+from django.db import IntegrityError, transaction
 from django.utils.translation import gettext as _
 from rest_framework.serializers import (
     BooleanField,
@@ -12,10 +13,11 @@ from rest_framework.serializers import (
     ValidationError,
 )
 
-from apps.doctor.models import DoctorProfile, DoctorSchedule, Specialization
+from apps.doctor.models import DoctorProfile, Specialization
 from apps.users.models import User
 
 from .models import Appointment
+from .services import get_schedule_slots, get_taken_times, is_in_past
 
 
 class SpecializationShortSerializer(ModelSerializer):
@@ -92,7 +94,7 @@ class AppointmentSerializer(ModelSerializer):
         )
         read_only_fields = fields
 
-        
+
 class AppointmentCreateSerializer(ModelSerializer):
     """Write serializer: a patient books an appointment.
 
@@ -115,37 +117,48 @@ class AppointmentCreateSerializer(ModelSerializer):
         return value
 
     def validate(self, attrs: dict) -> dict:
+        """Check the slot with the same rules as the available slots."""
         doctor = attrs.get("doctor", getattr(self.instance, "doctor", None))
         day = attrs.get("date", getattr(self.instance, "date", None))
-        time = attrs.get("time", getattr(self.instance, "time", None))
+        slot = attrs.get("time", getattr(self.instance, "time", None))
+        exclude_pk = self.instance.pk if self.instance else None
 
-        # 1. The doctor must work on this weekday and at this time
-        weekday = day.strftime("%A").lower()
-        schedules = [
-            s for s in DoctorSchedule.objects.filter(doctor=doctor)
-            if s.day_of_week.strip().lower() == weekday
-        ]
-        if not any(s.start_time <= time < s.end_time for s in schedules):
+        # 1. The slot must be inside the doctor's working hours
+        if slot not in get_schedule_slots(doctor, day):
             raise ValidationError(
                 _("The doctor does not work at the selected date and time.")
             )
 
-        # 2. The slot must not be taken by an active appointment
-        taken = Appointment.objects.filter(
-            doctor=doctor, date=day, time=time
-        ).exclude(status=Appointment.Status.CANCELLED)
-        if self.instance is not None:
-            taken = taken.exclude(pk=self.instance.pk)
-        if taken.exists():
+        # 2. A new or moved appointment cannot start in the past
+        moved = "date" in attrs or "time" in attrs
+        if (self.instance is None or moved) and is_in_past(day, slot):
+            raise ValidationError(
+                _("The appointment time cannot be in the past.")
+            )
+
+        # 3. The slot must not be taken by an active appointment
+        if slot in get_taken_times(doctor, day, exclude_pk):
             raise ValidationError(_("This time slot is already booked."))
 
         return attrs
 
     def create(self, validated_data: dict) -> Appointment:
         request = self.context["request"]
-        return Appointment.objects.create(
-            patient=request.user, **validated_data
-        )
+        try:
+            with transaction.atomic():
+                return Appointment.objects.create(
+                    patient=request.user, **validated_data
+                )
+        except IntegrityError:
+            # two requests took the same slot at the same time
+            raise ValidationError(_("This time slot is already booked."))
+
+    def update(self, instance: Appointment, validated_data: dict) -> Appointment:
+        try:
+            with transaction.atomic():
+                return super().update(instance, validated_data)
+        except IntegrityError:
+            raise ValidationError(_("This time slot is already booked."))
 
 
 class AvailableSlotsQuerySerializer(Serializer):

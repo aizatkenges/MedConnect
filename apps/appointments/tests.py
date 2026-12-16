@@ -1,10 +1,11 @@
 import datetime
+from django.contrib import admin
 from unittest import mock
 
 from django.core import mail
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
-from django.test import TestCase, override_settings
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
 from rest_framework.test import APIClient
@@ -12,7 +13,9 @@ from rest_framework.test import APIClient
 from apps.doctor.models import DoctorProfile, DoctorSchedule, Specialization
 from apps.users.models import User
 
+from .services import get_available_slots
 from .models import Appointment
+from .admin import AppointmentAdmin
 from .serializers import AppointmentCreateSerializer
 from .tasks import (
     notify_doctor_new_appointment,
@@ -436,6 +439,76 @@ class AppointmentAPITests(AppointmentBaseTestCase):
         self.client.post(self.list_url, self.booking_data(), format="json")
         self.assertNotIn("10:00", self.client.get(url, params).data["slots"])
 
+    def test_cannot_book_time_outside_slot_grid(self) -> None:
+        self.client.force_authenticate(self.patient)
+        response = self.client.post(
+            self.list_url, self.booking_data(time="10:10:00"), format="json"
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_cannot_book_past_time_today(self) -> None:
+        self.client.force_authenticate(self.patient)
+        today = datetime.date.today()
+        now = datetime.datetime.combine(today, datetime.time(12, 0))
+        with mock.patch("apps.appointments.services._now", return_value=now):
+            past = self.client.post(
+                self.list_url,
+                self.booking_data(date=today.isoformat(), time="10:00:00"),
+                format="json",
+            )
+            future = self.client.post(
+                self.list_url,
+                self.booking_data(date=today.isoformat(), time="13:00:00"),
+                format="json",
+            )
+        self.assertEqual(past.status_code, 400)
+        self.assertEqual(future.status_code, 201)
+
+    def test_lost_race_returns_400_not_500(self) -> None:
+        self.client.force_authenticate(self.patient)
+        with mock.patch.object(
+            Appointment.objects, "create", side_effect=IntegrityError
+        ):
+            response = self.client.post(
+                self.list_url, self.booking_data(), format="json"
+            )
+        self.assertEqual(response.status_code, 400)
+
+    # --- cache consistency --------------------------------------------
+    def test_moving_appointment_refreshes_old_date(self) -> None:
+        appointment = self.make_appointment()
+        self.assertNotIn("10:00", self.slots_for(self.tomorrow))
+
+        appointment.date = self.tomorrow + datetime.timedelta(days=1)
+        appointment.save()
+
+        self.assertIn("10:00", self.slots_for(self.tomorrow))
+
+    def test_schedule_change_refreshes_slots(self) -> None:
+        self.assertIn("16:30", self.slots_for(self.tomorrow))
+        for schedule in DoctorSchedule.objects.filter(doctor=self.doctor):
+            schedule.end_time = datetime.time(12, 0)
+            schedule.save()
+        self.assertNotIn("16:30", self.slots_for(self.tomorrow))
+
+    def test_admin_bulk_cancel_refreshes_slots(self) -> None:
+        appointment = self.make_appointment()
+        self.assertNotIn("10:00", self.slots_for(self.tomorrow))
+
+        model_admin = AppointmentAdmin(Appointment, admin.site)
+        request = RequestFactory().post("/")
+        with mock.patch.object(model_admin, "message_user"):
+            model_admin.mark_cancelled(
+                request, Appointment.objects.filter(pk=appointment.pk)
+            )
+
+        self.assertIn("10:00", self.slots_for(self.tomorrow))
+
+    def slots_for(self, day: datetime.date) -> list[str]:
+        """Free slots of the main doctor as HH:MM strings."""
+        slots = get_available_slots(self.doctor, day)
+        return [slot.strftime("%H:%M") for slot in slots]
+    
     # --- rate limit ---------------------------------------------------
     def test_rate_limit_returns_429(self) -> None:
         self.client.force_authenticate(self.patient)
